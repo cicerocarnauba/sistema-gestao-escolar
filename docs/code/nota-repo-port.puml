@@ -23,16 +23,18 @@ package "NotaRepoPort" as pkg_nota_repo_port {
         + salvar(nota: Nota) : Promise<void>
         + atualizar(nota: Nota) : Promise<void>
         + buscarPorId(id: string) : Promise<Nota | null>
-        + buscarPorMatricula(matriculaId: string) : Promise<Nota | null>
         + listarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Nota[]>
+        + listarPorTurma(turmaId: string) : Promise<Nota[]>
     }
 
     class Nota {
         - id : string
-        - matriculaId : string
+        - alunoId : string
+        - turmaId : string
+        - avaliacao : string
         - valor : number
-        + {static} criar(matriculaId: string, valor: number) : Nota
-        + alterarValor(valor: number) : void
+        + atualizarValor(novoValor: number) : void
+        + {static} validarValor(valor: number) : void
     }
 
     NotaRepoPort ..> Nota : persiste e consulta

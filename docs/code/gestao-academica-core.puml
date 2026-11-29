@@ -32,7 +32,7 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     }
 
     interface ConsultarTurmasPort {
-        + executar(input: ConsultarTurmasInput) : Promise<Turma[]>
+        + executar(filtro: ConsultarTurmasFiltro) : Promise<TurmaResumoOutput[]>
     }
 
     interface MatricularAlunoPort {
@@ -58,7 +58,9 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
 
     class ConsultarTurmasUseCase implements ConsultarTurmasPort {
         - turmaRepo : TurmaRepoPort
-        + executar(input: ConsultarTurmasInput) : Promise<Turma[]>
+        - matriculaRepo : MatriculaRepoPort
+        - notaRepo : NotaRepoPort
+        + executar(filtro: ConsultarTurmasFiltro) : Promise<TurmaResumoOutput[]>
     }
 
     class MatricularAlunoUseCase implements MatricularAlunoPort {
@@ -98,7 +100,7 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     CadastrarUsuarioUseCase ..> Usuario : cria Aluno / Professor
     ListarUsuariosUseCase ..> Usuario : consulta
     CriarTurmaUseCase ..> Turma : cria e vincula titular
-    ConsultarTurmasUseCase ..> Turma : filtra por perfil
+    ConsultarTurmasUseCase ..> Turma : filtra por perfil (RF07 retorna alunos e notas)
     MatricularAlunoUseCase ..> Matricula : garante unicidade (RN03)
     Turma "*" --> "1" Usuario : tem titular (PROFESSOR)
     Matricula "*" --> "1" Usuario : vincula (ALUNO)

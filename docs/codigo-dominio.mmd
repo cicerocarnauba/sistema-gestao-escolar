@@ -49,11 +49,13 @@ namespace Nucleo_Hexagonal_Dominio {
 
   class Nota {
     -id: string
-    -matriculaId: string
+    -alunoId: string
+    -turmaId: string
+    -avaliacao: string
     -valor: number
-    +criar(matriculaId: string, valor: number)$ Nota
-    +alterarValor(valor: number) void
-    -validarIntervalo(valor: number)$ void
+    +atualizarValor(novoValor: number) void
+    +validarValor(valor: number)$ void
+    +calcularBoletim(valores: number[])$ BoletimResumo
   }
 
   class Boletim {
