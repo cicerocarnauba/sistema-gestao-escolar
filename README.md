@@ -105,8 +105,7 @@ Checklist dos níveis C4:
 - [x] **Nível 1 — Contexto** ([PNG](docs/img/contexto.png) · [Google Drive](https://drive.google.com/file/d/1yu138ALJhnlcqqYpGP0vzdT3wPmIysaD/view?usp=sharing) · [DSL](docs/workspace.dsl))
 - [x] **Nível 2 — Containers** ([PNG](docs/img/containers.png) · [Google Drive](https://drive.google.com/file/d/1UgPXfaxJO6yNx2u8hJ4T4mLIaPUNipiF/view?usp=sharing) · [DSL](docs/workspace.dsl))
 - [x] **Nível 3 — Componentes** ([SVG](docs/img/componentes.svg) · [PNG](docs/img/componentes.png) · [DSL](docs/workspace.dsl))
-- [x] **Nível 4 — Código (14 componentes em PlantUML)** ([`docs/code/`](docs/code/) · [DSL Local](docs/workspace.dsl) · [DSL Web](docs/workspace-web.dsl))
-- [x] **Nível 4 — Código (visões estáticas em Mermaid)** ([Entidades](docs/img/codigo-dominio.svg) · [`LancarNotaPort`](docs/img/codigo-lancar-nota.svg))
+- [x] **Nível 4 — Código (14 componentes em PlantUML)** ([SVGs](docs/img/code/) · [Fontes `.puml`](docs/code/) · [DSL Local](docs/workspace.dsl) · [DSL Web](docs/workspace-web.dsl))
 
 #### C1 — Diagrama de Contexto
 
@@ -120,13 +119,31 @@ Checklist dos níveis C4:
 
 [![C3 — Diagrama de Componentes](docs/img/componentes.svg)](docs/img/componentes.svg)
 
-#### C4 — Diagrama de Código: Entidades e Regras de Domínio
+#### C4 — Diagrama de Código (`Security & Auth Core`)
 
-[![C4 — Entidades e Regras de Domínio](docs/img/codigo-dominio.svg)](docs/img/codigo-dominio.svg)
+Exemplo em destaque (componente do núcleo responsável por RF01/RF02):
 
-#### C4 — Diagrama de Código: Caso de Uso `LancarNotaPort`
+[![C4 — Security & Auth Core](docs/img/code/security-auth-core.svg)](docs/img/code/security-auth-core.svg)
 
-[![C4 — Caso de Uso LancarNotaPort](docs/img/codigo-lancar-nota.svg)](docs/img/codigo-lancar-nota.svg)
+Demais diagramas de código C4 (um por componente do C3):
+
+- **Driving Adapters (Entrada HTTP):**
+  - [`AuthController`](docs/img/code/auth-controller.svg) ([`.puml`](docs/code/auth-controller.puml))
+  - [`AcademicoController`](docs/img/code/academico-controller.svg) ([`.puml`](docs/code/academico-controller.puml))
+  - [`AvaliacaoController`](docs/img/code/avaliacao-controller.svg) ([`.puml`](docs/code/avaliacao-controller.puml))
+- **Núcleo Hexagonal (Casos de Uso e Domínio):**
+  - [`Gestão Acadêmica Core`](docs/img/code/gestao-academica-core.svg) ([`.puml`](docs/code/gestao-academica-core.puml))
+  - [`Avaliação e Notas Core`](docs/img/code/avaliacao-notas-core.svg) ([`.puml`](docs/code/avaliacao-notas-core.puml))
+- **Output Ports (Interfaces do Núcleo):**
+  - [`AuthServicePort`](docs/img/code/auth-service-port.svg) ([`.puml`](docs/code/auth-service-port.puml))
+  - [`UsuarioRepoPort`](docs/img/code/usuario-repo-port.svg) ([`.puml`](docs/code/usuario-repo-port.puml))
+  - [`TurmaRepoPort`](docs/img/code/turma-repo-port.svg) ([`.puml`](docs/code/turma-repo-port.puml))
+  - [`NotaRepoPort`](docs/img/code/nota-repo-port.svg) ([`.puml`](docs/code/nota-repo-port.puml))
+- **Driven Adapters (Saída / Infraestrutura):**
+  - [`JwtBcryptAuthAdapter`](docs/img/code/jwt-bcrypt-auth-adapter.svg) ([`.puml`](docs/code/jwt-bcrypt-auth-adapter.puml))
+  - [`UsuarioRepositoryAdapter`](docs/img/code/usuario-repository-adapter.svg) ([`.puml`](docs/code/usuario-repository-adapter.puml))
+  - [`TurmaRepositoryAdapter`](docs/img/code/turma-repository-adapter.svg) ([`.puml`](docs/code/turma-repository-adapter.puml))
+  - [`NotaRepositoryAdapter`](docs/img/code/nota-repository-adapter.svg) ([`.puml`](docs/code/nota-repository-adapter.puml))
 
 ## Estrutura do repositório
 
@@ -143,8 +160,7 @@ Checklist dos níveis C4:
 │       ├── contexto.png              # Diagrama C1 — Contexto
 │       ├── containers.png            # Diagrama C2 — Containers
 │       ├── componentes.{svg,png}     # Diagrama C3 — Componentes (Arquitetura Hexagonal)
-│       ├── codigo-dominio.{svg,png}  # Diagrama C4 — Entidades e Regras de Domínio
-│       └── codigo-lancar-nota.{svg,png} # Diagrama C4 — Caso de Uso LancarNotaPort
+│       └── code/                     # 14 diagramas C4 (SVG) gerados a partir de docs/code/*.puml
 ├── backend/                          # API Node.js / TypeScript (Arquitetura Hexagonal)
 │   └── src/
 │       ├── core/
