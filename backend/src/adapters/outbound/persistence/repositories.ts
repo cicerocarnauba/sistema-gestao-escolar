@@ -24,9 +24,57 @@ export class SqlMatriculaRepository implements MatriculaRepoPort {
     throw new DomainError('SqlMatriculaRepository.buscarPorAlunoETurma pendente de implementação.', 'NOT_IMPLEMENTED');
   }
 
-  async listarPorTurma(_turmaId: string): Promise<Matricula[]> {
-    void this.db;
-    throw new DomainError('SqlMatriculaRepository.listarPorTurma pendente de implementação.', 'NOT_IMPLEMENTED');
+  async listarPorTurma(turmaId: string): Promise<Matricula[]> {
+    if (this.db.driver === 'postgres' && this.db.pgPool) {
+      const { rows } = await this.db.pgPool.query<{
+        id: string;
+        aluno_id: string;
+        turma_id: string;
+        ativa: boolean | number;
+        criada_em: string;
+      }>(
+        `SELECT id, aluno_id, turma_id, ativa, criada_em
+         FROM matriculas
+         WHERE turma_id = $1
+         ORDER BY criada_em ASC`,
+        [turmaId],
+      );
+
+      return rows.map((row) => new Matricula({
+        id: row.id,
+        alunoId: row.aluno_id,
+        turmaId: row.turma_id,
+        ativa: Boolean(row.ativa),
+        criadaEm: new Date(row.criada_em),
+      }));
+    }
+
+    if (this.db.sqlite) {
+      const rows = this.db.sqlite
+        .prepare(
+          `SELECT id, aluno_id, turma_id, ativa, criada_em
+           FROM matriculas
+           WHERE turma_id = ?
+           ORDER BY criada_em ASC`,
+        )
+        .all(turmaId) as Array<{
+        id: string;
+        aluno_id: string;
+        turma_id: string;
+        ativa: number;
+        criada_em: string;
+      }>;
+
+      return rows.map((row) => new Matricula({
+        id: row.id,
+        alunoId: row.aluno_id,
+        turmaId: row.turma_id,
+        ativa: Boolean(row.ativa),
+        criadaEm: new Date(row.criada_em),
+      }));
+    }
+
+    return [];
   }
 
   async listarPorAluno(_alunoId: string): Promise<Matricula[]> {

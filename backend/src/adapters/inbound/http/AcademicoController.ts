@@ -4,6 +4,7 @@ import {
   ConsultarTurmasPort,
   CriarTurmaInput,
   CriarTurmaPort,
+  ListarTurmasProfessorPort,
   ListarUsuariosPort,
   MatricularAlunoPort,
 } from '../../../core/ports/in';
@@ -20,6 +21,7 @@ export class AcademicoController {
     private readonly listarUsuarios: ListarUsuariosPort,
     private readonly criarTurma: CriarTurmaPort,
     private readonly consultarTurmas: ConsultarTurmasPort,
+    private readonly listarTurmasProfessor: ListarTurmasProfessorPort,
     private readonly matricularAluno: MatricularAlunoPort,
   ) {}
 
@@ -71,6 +73,19 @@ export class AcademicoController {
         solicitanteId: req.usuario!.sub,
         perfil: req.usuario!.perfil,
       });
+      res.status(200).json(resultado);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public getTurmasProfessor = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const resultado = await this.listarTurmasProfessor.executar(req.usuario!.sub);
       res.status(200).json(resultado);
     } catch (err) {
       next(err);
