@@ -1,8 +1,4 @@
-import {
-  MatriculaRepoPort,
-  NotaRepoPort,
-} from '../../../core/ports/out';
-import { Matricula } from '../../../core/domain/entities/Matricula';
+import { NotaRepoPort } from '../../../core/ports/out';
 import { Nota } from '../../../core/domain/entities/Nota';
 import { DomainError } from '../../../core/domain/errors/DomainError';
 import { DatabaseClient } from './database';
@@ -10,30 +6,10 @@ import { TurmaRepositoryAdapter } from './TurmaRepositoryAdapter';
 
 export { UsuarioRepositoryAdapter } from './UsuarioRepositoryAdapter';
 export { TurmaRepositoryAdapter, TurmaRepositoryAdapter as SqlTurmaRepository };
-
-export class SqlMatriculaRepository implements MatriculaRepoPort {
-  constructor(private readonly db: DatabaseClient) {}
-
-  async salvar(_matricula: Matricula): Promise<void> {
-    void this.db;
-    throw new DomainError('SqlMatriculaRepository.salvar pendente de implementação.', 'NOT_IMPLEMENTED');
-  }
-
-  async buscarPorAlunoETurma(_alunoId: string, _turmaId: string): Promise<Matricula | null> {
-    void this.db;
-    throw new DomainError('SqlMatriculaRepository.buscarPorAlunoETurma pendente de implementação.', 'NOT_IMPLEMENTED');
-  }
-
-  async listarPorTurma(_turmaId: string): Promise<Matricula[]> {
-    void this.db;
-    throw new DomainError('SqlMatriculaRepository.listarPorTurma pendente de implementação.', 'NOT_IMPLEMENTED');
-  }
-
-  async listarPorAluno(_alunoId: string): Promise<Matricula[]> {
-    void this.db;
-    throw new DomainError('SqlMatriculaRepository.listarPorAluno pendente de implementação.', 'NOT_IMPLEMENTED');
-  }
-}
+export {
+  MatriculaRepositoryAdapter,
+  MatriculaRepositoryAdapter as SqlMatriculaRepository,
+} from './MatriculaRepositoryAdapter';
 
 export class SqlNotaRepository implements NotaRepoPort {
   constructor(private readonly db: DatabaseClient) {}
