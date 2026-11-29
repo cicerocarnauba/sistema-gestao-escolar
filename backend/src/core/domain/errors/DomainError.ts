@@ -1,5 +1,6 @@
 export type DomainErrorCode =
   | 'VALIDATION_ERROR'
+  | 'UNPROCESSABLE_ENTITY'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
