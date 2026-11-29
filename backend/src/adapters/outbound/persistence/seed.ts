@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { PerfilUsuario, Usuario } from '../../../core/domain/entities/Usuario';
-import { AuthServicePort, UsuarioRepoPort } from '../../../core/ports/out';
+import { Turma } from '../../../core/domain/entities/Turma';
+import { AuthServicePort, TurmaRepoPort, UsuarioRepoPort } from '../../../core/ports/out';
+import { DomainError } from '../../../core/domain/errors/DomainError';
 
 interface SeedUser {
   nome: string;
@@ -41,8 +43,9 @@ const USUARIOS_INICIAIS_DEV: SeedUser[] = [
 export async function garantirUsuariosIniciaisDev(
   usuarioRepo: UsuarioRepoPort,
   authService: AuthServicePort,
+  turmaRepo: TurmaRepoPort,
 ): Promise<void> {
-  if (process.env.SEED_DEV_USERS === 'false') {
+  if (process.env.NODE_ENV === 'production' || process.env.SEED_DEV_USERS === 'false') {
     return;
   }
 
@@ -62,5 +65,33 @@ export async function garantirUsuariosIniciaisDev(
       perfil: item.perfil,
     });
     await usuarioRepo.salvar(novoUsuario);
+  }
+
+  if ((await turmaRepo.listarTodas()).length > 0) {
+    return;
+  }
+
+  const professor = await usuarioRepo.buscarPorEmailOuMatricula('PROF001');
+  if (!professor || professor.perfil !== 'PROFESSOR') {
+    throw new DomainError(
+      'Não foi possível criar turmas de exemplo: professor seed PROF001 não encontrado.',
+      'NOT_FOUND',
+    );
+  }
+
+  const turmasIniciais = [
+    { codigo: 'ES001', disciplina: 'Arquitetura de Software' },
+    { codigo: 'ES002', disciplina: 'Qualidade de Software' },
+  ];
+
+  for (const turmaInicial of turmasIniciais) {
+    await turmaRepo.salvar(
+      new Turma({
+        id: crypto.randomUUID(),
+        ...turmaInicial,
+        periodoLetivo: '2026.2',
+        professorId: professor.id,
+      }),
+    );
   }
 }
