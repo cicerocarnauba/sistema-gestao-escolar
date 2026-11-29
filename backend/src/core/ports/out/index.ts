@@ -39,6 +39,7 @@ export interface MatriculaRepoPort {
   buscarPorAlunoETurma(alunoId: string, turmaId: string): Promise<Matricula | null>;
   listarPorTurma(turmaId: string): Promise<Matricula[]>;
   listarPorAluno(alunoId: string): Promise<Matricula[]>;
+  listarTodas(): Promise<Matricula[]>;
 }
 
 export interface NotaRepoPort {
