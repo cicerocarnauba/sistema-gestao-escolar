@@ -1,0 +1,641 @@
+/* RF07 + RF08 — Minhas Turmas e Lançamento de Notas */
+
+.turma-breadcrumb {
+  margin-bottom: 12px;
+}
+
+.turma-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  margin-left: -6px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.turma-back-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+}
+
+.turma-back-icon {
+  font-size: 18px;
+}
+
+/* Lista de turmas do professor (RF07) */
+.turmas-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.turmas-list-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.turmas-search-box {
+  flex: 1;
+  max-width: 420px;
+}
+
+.turmas-count-label {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  padding-bottom: 10px;
+}
+
+.turmas-table .col-codigo {
+  width: 130px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cobalt-primary);
+  white-space: nowrap;
+}
+
+.turmas-table .col-disciplina {
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.turmas-table .col-periodo {
+  width: 110px;
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.turmas-table .col-contagem {
+  width: 130px;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.turmas-table thead th.col-contagem,
+.turmas-table thead th.col-acao {
+  text-align: right;
+}
+
+.turmas-table .col-acao {
+  width: 170px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.turma-row-clickable {
+  cursor: pointer;
+}
+
+.turma-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--cobalt-primary);
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.turma-open-btn:hover {
+  background: var(--cobalt-tint);
+}
+
+.turma-open-icon {
+  font-size: 16px;
+}
+
+/* Barra de seleção de turma e filtros */
+.notas-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.notas-toolbar-controls {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) minmax(220px, 1fr);
+  gap: 16px;
+  align-items: end;
+}
+
+.notas-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notas-control-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.notas-select,
+.notas-input,
+.notas-search-input {
+  height: 42px;
+  padding: 0 12px;
+  background: var(--canvas-white);
+  color: var(--ink-primary);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.notas-select:focus,
+.notas-input:focus,
+.notas-search-input:focus {
+  outline: none;
+  border-color: var(--cobalt-primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.notas-select:disabled,
+.notas-input:disabled,
+.notas-search-input:disabled {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.notas-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.notas-search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 18px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.notas-search-input {
+  width: 100%;
+  padding-left: 38px;
+}
+
+/* Combobox pesquisável de turmas */
+.turma-combobox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.turma-combobox-input {
+  padding-right: 36px;
+}
+
+.turma-combobox-toggle {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.turma-combobox-toggle:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+}
+
+.turma-combobox-toggle:disabled {
+  cursor: not-allowed;
+}
+
+.turma-combobox-chevron {
+  font-size: 20px;
+}
+
+.turma-combobox-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--canvas-white);
+  border: 1px solid var(--line-hairline);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.turma-combobox-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.turma-combobox-option-active {
+  background: var(--surface-mist);
+}
+
+.turma-combobox-option-selected {
+  background: var(--cobalt-tint);
+}
+
+.turma-combobox-option-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.turma-combobox-code {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cobalt-primary);
+  flex-shrink: 0;
+}
+
+.turma-combobox-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.turma-combobox-period {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.turma-combobox-check {
+  font-size: 18px;
+  color: var(--cobalt-primary);
+  flex-shrink: 0;
+}
+
+.turma-combobox-empty {
+  padding: 12px 10px;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.notas-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding: 12px 16px;
+  background: var(--surface-mist);
+  border-top: 1px solid var(--line-hairline);
+  border-bottom: 1px solid var(--line-hairline);
+}
+
+.notas-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notas-meta-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.notas-meta-value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.lancar-nota-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+}
+
+.notas-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notas-field label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+/* Tabela acadêmica de notas */
+.notas-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--line-hairline);
+}
+
+.notas-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.notas-table thead th {
+  padding: 12px 14px;
+  background: var(--surface-mist);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line-hairline);
+  white-space: nowrap;
+}
+
+.notas-table tbody td {
+  padding: 14px;
+  border-bottom: 1px solid var(--line-hairline);
+  vertical-align: middle;
+  color: var(--ink-secondary);
+  font-size: 0.9375rem;
+}
+
+.notas-table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.notas-table tbody tr:hover {
+  background: var(--surface-mist);
+}
+
+.col-matricula {
+  width: 120px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.col-aluno {
+  min-width: 190px;
+}
+
+.aluno-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aluno-nome {
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.matricula-inativa-tag {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--status-failed);
+}
+
+.col-notas {
+  min-width: 320px;
+}
+
+.col-media {
+  width: 96px;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.notas-table thead th.col-media {
+  text-align: right;
+}
+
+.col-situacao {
+  width: 148px;
+  white-space: nowrap;
+}
+
+/* Chips de notas e edição inline */
+.notas-chips-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nota-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+  background: var(--canvas-white);
+  border: 1px solid var(--line-hairline);
+  border-radius: 6px;
+  font-size: 0.8125rem;
+}
+
+.nota-chip-label {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.nota-chip-valor {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.nota-chip-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.nota-chip-edit:hover:not(:disabled) {
+  background: var(--cobalt-tint);
+  color: var(--cobalt-primary);
+}
+
+.nota-chip-edit-icon {
+  font-size: 15px;
+}
+
+.nota-add-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  background: transparent;
+  color: var(--cobalt-primary);
+  border: 1px dashed var(--cobalt-border);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.nota-add-inline-btn:hover:not(:disabled) {
+  background: var(--cobalt-tint);
+  border-color: var(--cobalt-primary);
+}
+
+.nota-add-inline-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nota-add-inline-icon {
+  font-size: 16px;
+}
+
+.notas-sem-registro {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* Editor inline na célula */
+.nota-inline-form {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nota-inline-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nota-inline-avaliacao,
+.nota-inline-valor {
+  height: 32px;
+  padding: 0 8px;
+  background: var(--canvas-white);
+  color: var(--ink-primary);
+  border: 1px solid var(--cobalt-primary);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+}
+
+.nota-inline-avaliacao {
+  width: 112px;
+}
+
+.nota-inline-valor {
+  width: 68px;
+  text-align: right;
+}
+
+.nota-inline-avaliacao:focus,
+.nota-inline-valor:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.nota-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.nota-inline-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nota-inline-btn-save {
+  background: var(--cobalt-primary);
+  color: var(--canvas-white);
+}
+
+.nota-inline-btn-save:hover:not(:disabled) {
+  background: var(--cobalt-hover);
+}
+
+.nota-inline-btn-cancel {
+  background: var(--canvas-white);
+  color: var(--ink-muted);
+  border-color: var(--line-strong);
+}
+
+.nota-inline-btn-cancel:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+}
+
+.nota-inline-icon {
+  font-size: 16px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .notas-toolbar-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .lancar-nota-row {
+    grid-template-columns: 1fr;
+  }
+}

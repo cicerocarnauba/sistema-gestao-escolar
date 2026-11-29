@@ -13,6 +13,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Endpoint previsto nos diagramas, mas ainda sem caso de uso no backend (501). */
+export function ehNaoImplementado(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 501 || err.codigo === 'NOT_IMPLEMENTED');
+}
+
 export function obterTokenSalvo(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }

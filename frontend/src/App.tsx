@@ -3,11 +3,11 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AppLayout } from './components/AppLayout';
 import { LoginPage } from './pages/LoginPage';
+import { PerfilPage } from './pages/PerfilPage';
 import { UsuariosPage } from './pages/admin/UsuariosPage';
 import { TurmasAdminPage } from './pages/admin/TurmasAdminPage';
 import { MatriculasPage } from './pages/admin/MatriculasPage';
 import { TurmasProfessorPage } from './pages/professor/TurmasProfessorPage';
-import { NotasProfessorPage } from './pages/professor/NotasProfessorPage';
 import { TurmasAlunoPage } from './pages/aluno/TurmasAlunoPage';
 import { BoletimPage } from './pages/aluno/BoletimPage';
 
@@ -20,6 +20,9 @@ export function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
+              {/* Perfil autenticado (todos os perfis) */}
+              <Route path="/perfil" element={<PerfilPage />} />
+
               {/* Rotas do Administrador */}
               <Route element={<ProtectedRoute perfisPermitidos={['ADMIN']} />}>
                 <Route path="/admin/usuarios" element={<UsuariosPage />} />
@@ -30,7 +33,7 @@ export function App() {
               {/* Rotas do Professor */}
               <Route element={<ProtectedRoute perfisPermitidos={['PROFESSOR']} />}>
                 <Route path="/professor/turmas" element={<TurmasProfessorPage />} />
-                <Route path="/professor/notas" element={<NotasProfessorPage />} />
+                <Route path="/professor/notas" element={<Navigate to="/professor/turmas" replace />} />
               </Route>
 
               {/* Rotas do Aluno */}
