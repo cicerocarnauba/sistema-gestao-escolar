@@ -4,21 +4,18 @@ import { Button } from '../../components/ui/Button';
 import { MaterialIcon } from '../../components/ui/MaterialIcon';
 import { TextField } from '../../components/ui/TextField';
 import {
-  listarAlunosDisponiveis,
+  listarAlunos,
   listarMatriculas,
-  listarTurmasAtivas,
+  listarTurmas,
   matricularAluno,
 } from '../../services/matriculasService';
-import {
-  AlunoResumo,
-  Matricula,
-  TurmaResumo,
-} from '../../types/matricula';
+import { TurmaResumo, UsuarioResumo } from '../../types';
+import { MatriculaDetalhada } from '../../types/matricula';
 
 export function MatriculasPage() {
-  const [alunos, setAlunos] = useState<AlunoResumo[]>([]);
+  const [alunos, setAlunos] = useState<UsuarioResumo[]>([]);
   const [turmas, setTurmas] = useState<TurmaResumo[]>([]);
-  const [matriculas, setMatriculas] = useState<Matricula[]>([]);
+  const [matriculas, setMatriculas] = useState<MatriculaDetalhada[]>([]);
   const [alunoId, setAlunoId] = useState('');
   const [turmaId, setTurmaId] = useState('');
   const [filtroTurma, setFiltroTurma] = useState('');
@@ -33,11 +30,11 @@ export function MatriculasPage() {
     setErro(null);
     try {
       const [listaAlunos, listaTurmas, listaMatriculas] = await Promise.all([
-        listarAlunosDisponiveis(),
-        listarTurmasAtivas(),
+        listarAlunos(),
+        listarTurmas(),
         listarMatriculas(),
       ]);
-      setAlunos(listaAlunos);
+      setAlunos(listaAlunos.filter((aluno) => aluno.perfil === 'ALUNO'));
       setTurmas(listaTurmas);
       setMatriculas(listaMatriculas);
     } catch (err) {
@@ -57,16 +54,6 @@ export function MatriculasPage() {
 
   const turmaSelecionada = turmas.find((turma) => turma.id === turmaId);
 
-  const turmasDoFiltro = useMemo(() => {
-    const unicas = new Map<string, Matricula>();
-    matriculas.forEach((matricula) => {
-      if (!unicas.has(matricula.turmaId)) {
-        unicas.set(matricula.turmaId, matricula);
-      }
-    });
-    return Array.from(unicas.values());
-  }, [matriculas]);
-
   const matriculasFiltradas = useMemo(() => {
     const termo = buscaAluno.trim().toLocaleLowerCase('pt-BR');
     return matriculas.filter((matricula) => {
@@ -85,14 +72,26 @@ export function MatriculasPage() {
     setSucesso(null);
     setSalvando(true);
 
+    const alunoSelecionado = alunos.find((aluno) => aluno.id === alunoId);
+    const turmaDoFormulario = turmas.find((turma) => turma.id === turmaId);
+
     try {
-      const novaMatricula = await matricularAluno({ alunoId, turmaId });
-      setMatriculas((atuais) => [novaMatricula, ...atuais]);
+      await matricularAluno({ alunoId, turmaId });
       setAlunoId('');
       setTurmaId('');
       setSucesso(
-        `Aluno ${novaMatricula.alunoNome} matriculado com sucesso na turma ${novaMatricula.turmaCodigo}!`,
+        `Aluno ${alunoSelecionado?.nome ?? 'selecionado'} matriculado com sucesso na turma ${turmaDoFormulario?.codigo ?? 'selecionada'}!`,
       );
+
+      try {
+        setMatriculas(await listarMatriculas());
+      } catch (erroAtualizacao) {
+        const detalhe =
+          erroAtualizacao instanceof Error
+            ? erroAtualizacao.message
+            : 'erro desconhecido';
+        setErro(`Matrícula criada, mas a lista não pôde ser atualizada: ${detalhe}`);
+      }
     } catch (err) {
       setErro(
         err instanceof Error
@@ -108,7 +107,7 @@ export function MatriculasPage() {
     <section>
       <header className="page-header">
         <h1>Matrículas</h1>
-        <p>Vincule alunos cadastrados às turmas ativas do período letivo.</p>
+        <p>Vincule alunos cadastrados às turmas disponíveis do período letivo.</p>
       </header>
 
       <div className="admin-split-grid">
@@ -120,7 +119,7 @@ export function MatriculasPage() {
                 <span>Nova Matrícula</span>
               </h2>
               <p className="panel-subtitle">
-                Selecione um aluno e uma turma ativa para efetivar o vínculo.
+                Selecione um aluno e uma turma para efetivar o vínculo.
               </p>
             </div>
           </div>
@@ -156,7 +155,7 @@ export function MatriculasPage() {
             <div className="form-field">
               <label htmlFor="turmaId" className="label-with-icon">
                 <MaterialIcon name="class" className="field-icon" />
-                <span>Turma Ativa</span>
+                <span>Turma</span>
               </label>
               <select
                 id="turmaId"
@@ -169,24 +168,18 @@ export function MatriculasPage() {
                 <option value="">
                   {carregandoDados ? 'Carregando turmas...' : 'Selecione uma turma...'}
                 </option>
-                {turmas
-                  .filter((turma) => turma.status === 'ATIVA')
-                  .map((turma) => (
-                    <option key={turma.id} value={turma.id}>
-                      {turma.codigo} - {turma.disciplina} ({turma.periodoLetivo}) • Prof.{' '}
-                      {turma.professorNome}
-                    </option>
-                  ))}
+                {turmas.map((turma) => (
+                  <option key={turma.id} value={turma.id}>
+                    {turma.codigo} - {turma.disciplina} ({turma.periodoLetivo})
+                  </option>
+                ))}
               </select>
-              <span className="field-hint">
-                Somente turmas com situação ativa podem receber novas matrículas.
-              </span>
             </div>
 
             {turmaSelecionada && (
               <AlertBanner
                 variant="info"
-                message={`Período letivo ${turmaSelecionada.periodoLetivo} · Professor titular: ${turmaSelecionada.professorNome}.`}
+                message={`Período letivo ${turmaSelecionada.periodoLetivo} · Professor titular: ${turmaSelecionada.professorNome ?? turmaSelecionada.professorId}.`}
               />
             )}
 
@@ -228,9 +221,9 @@ export function MatriculasPage() {
                 onChange={(event) => setFiltroTurma(event.target.value)}
               >
                 <option value="">Todas as turmas</option>
-                {turmasDoFiltro.map((matricula) => (
-                  <option key={matricula.turmaId} value={matricula.turmaId}>
-                    {matricula.turmaCodigo} — {matricula.turmaDisciplina}
+                {turmas.map((turma) => (
+                  <option key={turma.id} value={turma.id}>
+                    {turma.codigo} — {turma.disciplina}
                   </option>
                 ))}
               </select>
@@ -287,10 +280,12 @@ export function MatriculasPage() {
                       </td>
                       <td>{matricula.professorNome}</td>
                       <td>
-                        {new Date(matricula.criadoEm).toLocaleDateString('pt-BR')}
+                        {new Date(matricula.criadaEm).toLocaleDateString('pt-BR')}
                       </td>
                       <td>
-                        <span className="badge-count">{matricula.status}</span>
+                        <span className="badge-count">
+                          {matricula.ativa ? 'ATIVA' : 'CANCELADA'}
+                        </span>
                       </td>
                     </tr>
                   ))}
