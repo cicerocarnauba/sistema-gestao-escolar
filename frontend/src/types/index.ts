@@ -21,6 +21,30 @@ export interface RespostaLogin {
   usuario: UsuarioAutenticado;
 }
 
+export interface UsuarioResumo {
+  id: string;
+  nome: string;
+  email: string;
+  matricula: string;
+  perfil: PerfilUsuario;
+}
+
+export interface CriarTurmaPayload {
+  codigo: string;
+  disciplina: string;
+  periodoLetivo: string;
+  professorId: string;
+}
+
+export interface TurmaResumo {
+  id: string;
+  codigo: string;
+  disciplina: string;
+  periodoLetivo: string;
+  professorId: string;
+  professorNome?: string;
+}
+
 export interface AlunoMatriculado {
   id: string;
   nome: string;
@@ -38,13 +62,7 @@ export interface Nota {
   valor: number;
 }
 
-export interface TurmaProfessor {
-  id: string;
-  codigo: string;
-  disciplina: string;
-  periodoLetivo: string;
-  professorId: string;
-  professorNome?: string;
+export interface TurmaProfessor extends TurmaResumo {
   alunos?: AlunoMatriculado[];
   notas?: Nota[];
 }

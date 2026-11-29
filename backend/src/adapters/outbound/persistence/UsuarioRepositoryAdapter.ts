@@ -111,11 +111,50 @@ export class UsuarioRepositoryAdapter implements UsuarioRepoPort {
     return null;
   }
 
-  async listar(_perfil?: PerfilUsuario): Promise<Usuario[]> {
-    void this.db;
-    throw new DomainError(
-      'UsuarioRepositoryAdapter.listar pendente de implementação.',
-      'NOT_IMPLEMENTED',
-    );
+  async listar(perfil?: PerfilUsuario): Promise<Usuario[]> {
+    if (this.db.driver === 'postgres' && this.db.pgPool) {
+      if (perfil) {
+        const { rows } = await this.db.pgPool.query<UsuarioRow>(
+          `SELECT id, nome, email, matricula, senha_hash, perfil
+           FROM usuarios
+           WHERE perfil = $1
+           ORDER BY nome ASC`,
+          [perfil],
+        );
+        return rows.map((row) => this.mapRowToEntity(row));
+      }
+
+      const { rows } = await this.db.pgPool.query<UsuarioRow>(
+        `SELECT id, nome, email, matricula, senha_hash, perfil
+         FROM usuarios
+         ORDER BY nome ASC`,
+      );
+      return rows.map((row) => this.mapRowToEntity(row));
+    }
+
+    if (this.db.sqlite) {
+      if (perfil) {
+        const rows = this.db.sqlite
+          .prepare(
+            `SELECT id, nome, email, matricula, senha_hash, perfil
+             FROM usuarios
+             WHERE perfil = ?
+             ORDER BY nome ASC`,
+          )
+          .all(perfil) as UsuarioRow[];
+        return rows.map((row) => this.mapRowToEntity(row));
+      }
+
+      const rows = this.db.sqlite
+        .prepare(
+          `SELECT id, nome, email, matricula, senha_hash, perfil
+           FROM usuarios
+           ORDER BY nome ASC`,
+        )
+        .all() as UsuarioRow[];
+      return rows.map((row) => this.mapRowToEntity(row));
+    }
+
+    return [];
   }
 }

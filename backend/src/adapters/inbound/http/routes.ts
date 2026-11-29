@@ -12,7 +12,7 @@ import {
 } from '../../../core/ports/in';
 import { AuthMiddleware } from './AuthMiddleware';
 import { AuthController } from './AuthController';
-import { PerfilUsuario } from '../../../core/domain/entities/Usuario';
+import { AcademicoController } from './AcademicoController';
 
 export interface HttpDependencies {
   validarToken: ValidarTokenPort;
@@ -31,61 +31,32 @@ export function criarRotasApi(deps: HttpDependencies): Router {
   const authMiddleware = new AuthMiddleware(deps.validarToken);
   const { autenticar, exigirPerfis } = authMiddleware;
   const authController = new AuthController(deps.autenticarUsuario);
+  const academicoController = new AcademicoController(
+    deps.cadastrarUsuario,
+    deps.listarUsuarios,
+    deps.criarTurma,
+    deps.consultarTurmas,
+    deps.matricularAluno,
+  );
 
   // RF01 — POST /auth/login
   router.post('/auth/login', authController.login);
 
   // RF03 & RF06 — POST /usuarios | GET /usuarios
-  router.post('/usuarios', autenticar, exigirPerfis('ADMIN'), async (req, res, next) => {
-    try {
-      const resultado = await deps.cadastrarUsuario.executar(req.body);
-      res.status(201).json(resultado);
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  router.get('/usuarios', autenticar, exigirPerfis('ADMIN'), async (req, res, next) => {
-    try {
-      const perfil = req.query.perfil as PerfilUsuario | undefined;
-      const resultado = await deps.listarUsuarios.executar(perfil);
-      res.status(200).json(resultado);
-    } catch (err) {
-      next(err);
-    }
-  });
+  router.post('/usuarios', autenticar, exigirPerfis('ADMIN'), academicoController.postUsuario);
+  router.get('/usuarios', autenticar, exigirPerfis('ADMIN'), academicoController.getUsuarios);
 
   // RF04, RF06, RF07, RF09 — POST /turmas | GET /turmas
-  router.post('/turmas', autenticar, exigirPerfis('ADMIN'), async (req, res, next) => {
-    try {
-      const resultado = await deps.criarTurma.executar(req.body);
-      res.status(201).json(resultado);
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  router.get('/turmas', autenticar, exigirPerfis('ADMIN', 'PROFESSOR', 'ALUNO'), async (req, res, next) => {
-    try {
-      const resultado = await deps.consultarTurmas.executar({
-        solicitanteId: req.usuario!.sub,
-        perfil: req.usuario!.perfil,
-      });
-      res.status(200).json(resultado);
-    } catch (err) {
-      next(err);
-    }
-  });
+  router.post('/turmas', autenticar, exigirPerfis('ADMIN'), academicoController.postTurma);
+  router.get(
+    '/turmas',
+    autenticar,
+    exigirPerfis('ADMIN', 'PROFESSOR', 'ALUNO'),
+    academicoController.getTurmas,
+  );
 
   // RF05 — POST /matriculas
-  router.post('/matriculas', autenticar, exigirPerfis('ADMIN'), async (req, res, next) => {
-    try {
-      const resultado = await deps.matricularAluno.executar(req.body);
-      res.status(201).json(resultado);
-    } catch (err) {
-      next(err);
-    }
-  });
+  router.post('/matriculas', autenticar, exigirPerfis('ADMIN'), academicoController.postMatricula);
 
   // RF08 — POST /notas | PUT /notas/:id
   router.post('/notas', autenticar, exigirPerfis('PROFESSOR'), async (req, res, next) => {
