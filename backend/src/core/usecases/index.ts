@@ -29,6 +29,7 @@ import { Turma } from '../domain/entities/Turma';
 export { AutenticarUsuarioUseCase } from './AutenticarUsuarioUseCase';
 export { ValidarTokenUseCase } from './ValidarTokenUseCase';
 export { CriarTurmaUseCase } from './CriarTurmaUseCase';
+export { ConsultarBoletimUseCase } from './ConsultarBoletimUseCase';
 
 export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
   constructor(
@@ -129,17 +130,4 @@ export class LancarNotaUseCase implements LancarNotaPort {
   }
 }
 
-export class ConsultarBoletimUseCase implements ConsultarBoletimPort {
-  constructor(
-    private readonly matriculaRepo: MatriculaRepoPort,
-    private readonly turmaRepo: TurmaRepoPort,
-    private readonly notaRepo: NotaRepoPort,
-  ) {}
 
-  async executar(_alunoId: string): Promise<ItemBoletimOutput[]> {
-    void this.matriculaRepo;
-    void this.turmaRepo;
-    void this.notaRepo;
-    throw new DomainError('RF10 (ConsultarBoletimUseCase) pendente de implementação (#19).', 'NOT_IMPLEMENTED');
-  }
-}
