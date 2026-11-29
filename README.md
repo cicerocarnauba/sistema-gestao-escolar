@@ -175,11 +175,13 @@ Demais diagramas de código C4 (um por componente do C3):
 │       └── main/                     # Composição de dependências (app.ts) e servidor
 └── frontend/                         # Aplicação web React / TypeScript (Vite SPA)
     └── src/
-        ├── components/               # Componentes modularizados (auth/, layout/, ui/, AppLayout, ProtectedRoute)
+        ├── components/               # Componentes modularizados (auth/, layout/, notas/, turmas/, ui/, AppLayout, ProtectedRoute)
         ├── contexts/                 # Contexto de sessão e autenticação (AuthContext)
-        ├── pages/                    # Login e telas separadas por perfil (admin, professor, aluno)
-        ├── services/                 # Cliente HTTP (api.ts com Bearer JWT) e serviços de domínio (authService.ts)
-        └── styles/                   # CSS modularizado (tokens, base, layout, login, global)
+        ├── hooks/                    # Estado e ações por tela (useTurmasProfessor)
+        ├── pages/                    # Login, Perfil e telas separadas por perfil (admin, professor, aluno)
+        ├── services/                 # Cliente HTTP (api.ts com Bearer JWT) e um serviço por controller do C3 (authService, turmaService, notaService); mocks/ temporários
+        ├── utils/                    # Funções puras de apoio (notas, texto, erros)
+        └── styles/                   # CSS modularizado (tokens, base, layout, login, modal, notas, perfil, global)
 ```
 
 ## Como executar

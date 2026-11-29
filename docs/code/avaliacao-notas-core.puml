@@ -20,50 +20,48 @@ skinparam noteBorderColor #666666
 
 package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
     interface LancarNotaPort {
-        + executar(input: LancarNotaInput) : Promise<Nota>
+        + executar(input: LancarNotaInput) : Promise<NotaOutput>
     }
 
     interface ConsultarBoletimPort {
-        + executar(alunoId: string) : Promise<Boletim[]>
+        + executar(alunoId: string) : Promise<ItemBoletimOutput[]>
     }
 
     class LancarNotaUseCase implements LancarNotaPort {
-        - turmaRepo : TurmaRepoPort
         - notaRepo : NotaRepoPort
-        + executar(input: LancarNotaInput) : Promise<Nota>
+        - turmaRepo : TurmaRepoPort
+        - matriculaRepo : MatriculaRepoPort
+        + executar(input: LancarNotaInput) : Promise<NotaOutput>
     }
 
     class ConsultarBoletimUseCase implements ConsultarBoletimPort {
+        - matriculaRepo : MatriculaRepoPort
         - turmaRepo : TurmaRepoPort
         - notaRepo : NotaRepoPort
-        + executar(alunoId: string) : Promise<Boletim[]>
+        + executar(alunoId: string) : Promise<ItemBoletimOutput[]>
     }
 
     class LancarNotaInput {
-        + professorId : string
-        + alunoId : string
+        + notaId? : string
+        + professorAutenticadoId : string
         + turmaId : string
+        + alunoId : string
+        + avaliacao : string
         + valor : number
     }
 
     class Nota {
         - id : string
-        - matriculaId : string
+        - alunoId : string
+        - turmaId : string
+        - avaliacao : string
         - valor : number
-        + {static} criar(matriculaId: string, valor: number) : Nota
-        + alterarValor(valor: number) : void
-        - {static} validarIntervalo(valor: number) : void
+        + atualizarValor(novoValor: number) : void
+        + {static} validarValor(valor: number) : void
+        + {static} calcularBoletim(valores: number[]) : BoletimResumo
     }
 
-    class Boletim {
-        + turmaId : string
-        + notas : number[]
-        + media : number
-        + situacao : SituacaoBoletim
-        + {static} calcular(turmaId: string, notas: number[]) : Boletim
-    }
-
-    enum SituacaoBoletim {
+    enum SituacaoAcademica {
         EM_ANDAMENTO
         APROVADO
         REPROVADO
@@ -71,9 +69,8 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
 
     LancarNotaUseCase ..> LancarNotaInput : recebe
     LancarNotaUseCase ..> Nota : valida 0..10 (RN01, RN02, RN04)
-    ConsultarBoletimUseCase ..> Boletim : calcula média (RN05)
-    Boletim ..> Nota : agrega valores
-    Boletim --> SituacaoBoletim : define
+    ConsultarBoletimUseCase ..> Nota : calcula média e situação (RN05)
+    Nota --> SituacaoAcademica : define
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - Avaliação e Notas Core</b></size>

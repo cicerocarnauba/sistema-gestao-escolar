@@ -20,23 +20,23 @@ skinparam noteBorderColor #666666
 
 package "AcademicoController" as pkg_academico_controller {
     interface CadastrarUsuarioPort {
-        + executar(input: CadastrarUsuarioInput) : Promise<Usuario>
+        + executar(input: CadastrarUsuarioInput) : Promise<UsuarioResumoOutput>
     }
 
     interface ListarUsuariosPort {
-        + executar(filtroPerfil?: Perfil) : Promise<Usuario[]>
+        + executar(filtroPerfil?: Perfil) : Promise<UsuarioResumoOutput[]>
     }
 
     interface CriarTurmaPort {
-        + executar(input: CriarTurmaInput) : Promise<Turma>
+        + executar(input: CriarTurmaInput) : Promise<TurmaResumoOutput>
     }
 
     interface ConsultarTurmasPort {
-        + executar(input: ConsultarTurmasInput) : Promise<Turma[]>
+        + executar(filtro: ConsultarTurmasFiltro) : Promise<TurmaResumoOutput[]>
     }
 
     interface MatricularAlunoPort {
-        + executar(input: MatricularAlunoInput) : Promise<Matricula>
+        + executar(input: MatricularAlunoInput) : Promise<MatriculaOutput>
     }
 
     class AcademicoController {
@@ -52,11 +52,32 @@ package "AcademicoController" as pkg_academico_controller {
         + postMatricula(req: Request, res: Response) : Promise<void>
     }
 
+    class TurmaResumoOutput {
+        + id : string
+        + codigo : string
+        + disciplina : string
+        + periodoLetivo : string
+        + professorId : string
+        + professorNome? : string
+        + alunos? : AlunoMatriculadoDTO[]
+        + notas? : NotaOutput[]
+    }
+
+    class AlunoMatriculadoDTO {
+        + id : string
+        + nome : string
+        + email? : string
+        + matricula : string
+        + ativa : boolean
+    }
+
     AcademicoController ..> CadastrarUsuarioPort : POST /usuarios (RF03)
     AcademicoController ..> ListarUsuariosPort : GET /usuarios (RF06)
     AcademicoController ..> CriarTurmaPort : POST /turmas (RF04)
     AcademicoController ..> ConsultarTurmasPort : GET /turmas (RF06, RF07, RF09)
     AcademicoController ..> MatricularAlunoPort : POST /matriculas (RF05)
+    AcademicoController ..> TurmaResumoOutput : serializa JSON (RF07 inclui alunos e notas)
+    TurmaResumoOutput --> "*" AlunoMatriculadoDTO : alunos matriculados
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - AcademicoController</b></size>
