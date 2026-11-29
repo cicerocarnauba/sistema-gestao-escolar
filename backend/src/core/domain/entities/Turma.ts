@@ -43,4 +43,8 @@ export class Turma {
   public pertenceAoProfessor(professorId: string): boolean {
     return this.professorId === professorId;
   }
+
+  public professorETitular(professorId: string): boolean {
+    return this.pertenceAoProfessor(professorId);
+  }
 }

@@ -5,8 +5,6 @@ import {
   ConsultarBoletimPort,
   ConsultarTurmasFiltro,
   ConsultarTurmasPort,
-  CriarTurmaInput,
-  CriarTurmaPort,
   ItemBoletimOutput,
   LancarNotaInput,
   LancarNotaPort,
@@ -26,9 +24,11 @@ import {
   UsuarioRepoPort,
 } from '../ports/out';
 import { PerfilUsuario } from '../domain/entities/Usuario';
+import { Turma } from '../domain/entities/Turma';
 
 export { AutenticarUsuarioUseCase } from './AutenticarUsuarioUseCase';
 export { ValidarTokenUseCase } from './ValidarTokenUseCase';
+export { CriarTurmaUseCase } from './CriarTurmaUseCase';
 
 export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
   constructor(
@@ -46,31 +46,56 @@ export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
 export class ListarUsuariosUseCase implements ListarUsuariosPort {
   constructor(private readonly usuarioRepo: UsuarioRepoPort) {}
 
-  async executar(_filtroPerfil?: PerfilUsuario): Promise<UsuarioResumoOutput[]> {
-    void this.usuarioRepo;
-    throw new DomainError('RF06 (ListarUsuariosUseCase) pendente de implementação (#24).', 'NOT_IMPLEMENTED');
-  }
-}
+  async executar(filtroPerfil?: PerfilUsuario): Promise<UsuarioResumoOutput[]> {
+    const perfisValidos: PerfilUsuario[] = ['ADMIN', 'PROFESSOR', 'ALUNO'];
+    if (filtroPerfil !== undefined && !perfisValidos.includes(filtroPerfil)) {
+      throw new DomainError('Filtro de perfil inválido.', 'VALIDATION_ERROR');
+    }
 
-export class CriarTurmaUseCase implements CriarTurmaPort {
-  constructor(
-    private readonly turmaRepo: TurmaRepoPort,
-    private readonly usuarioRepo: UsuarioRepoPort,
-  ) {}
-
-  async executar(_input: CriarTurmaInput): Promise<TurmaResumoOutput> {
-    void this.turmaRepo;
-    void this.usuarioRepo;
-    throw new DomainError('RF04 (CriarTurmaUseCase) pendente de implementação (#16).', 'NOT_IMPLEMENTED');
+    const usuarios = await this.usuarioRepo.listar(filtroPerfil);
+    return usuarios.map((u) => ({
+      id: u.id,
+      nome: u.nome,
+      email: u.email,
+      matricula: u.matricula,
+      perfil: u.perfil,
+    }));
   }
 }
 
 export class ConsultarTurmasUseCase implements ConsultarTurmasPort {
-  constructor(private readonly turmaRepo: TurmaRepoPort) {}
+  constructor(
+    private readonly turmaRepo: TurmaRepoPort,
+    private readonly usuarioRepo?: UsuarioRepoPort,
+  ) {}
 
-  async executar(_filtro: ConsultarTurmasFiltro): Promise<TurmaResumoOutput[]> {
-    void this.turmaRepo;
-    throw new DomainError('RF06/RF07/RF09 (ConsultarTurmasUseCase) pendente de implementação (#24/#25/#26).', 'NOT_IMPLEMENTED');
+  async executar(filtro: ConsultarTurmasFiltro): Promise<TurmaResumoOutput[]> {
+    let turmas: Turma[] = [];
+
+    if (filtro.perfil === 'ADMIN') {
+      turmas = await this.turmaRepo.listarTodas();
+    } else if (filtro.perfil === 'PROFESSOR') {
+      turmas = await this.turmaRepo.listarPorProfessor(filtro.solicitanteId);
+    } else {
+      turmas = await this.turmaRepo.listarPorAlunoMatriculado(filtro.solicitanteId);
+    }
+
+    const nomesProfessores = new Map<string, string>();
+    if (this.usuarioRepo) {
+      const professores = await this.usuarioRepo.listar('PROFESSOR');
+      for (const prof of professores) {
+        nomesProfessores.set(prof.id, prof.nome);
+      }
+    }
+
+    return turmas.map((turma) => ({
+      id: turma.id,
+      codigo: turma.codigo,
+      disciplina: turma.disciplina,
+      periodoLetivo: turma.periodoLetivo,
+      professorId: turma.professorId,
+      professorNome: nomesProfessores.get(turma.professorId),
+    }));
   }
 }
 
