@@ -100,6 +100,24 @@ export interface MatricularAlunoPort {
   executar(input: MatricularAlunoInput): Promise<MatriculaOutput>;
 }
 
+export interface MatriculaDetalhadaOutput {
+  id: string;
+  alunoId: string;
+  alunoNome: string;
+  alunoMatricula: string;
+  turmaId: string;
+  turmaCodigo: string;
+  turmaDisciplina: string;
+  periodoLetivo: string;
+  professorNome: string;
+  ativa: boolean;
+  criadaEm: string;
+}
+
+export interface ListarMatriculasPort {
+  executar(): Promise<MatriculaDetalhadaOutput[]>;
+}
+
 // RF08 — Lançar e Editar Notas
 export interface LancarNotaInput {
   notaId?: string;
