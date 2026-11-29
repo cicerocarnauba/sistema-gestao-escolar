@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { DomainError } from '../domain/errors/DomainError';
 import {
   CadastrarUsuarioInput,
@@ -27,6 +28,7 @@ import {
 } from '../ports/out';
 import { PerfilUsuario, Usuario } from '../domain/entities/Usuario';
 import { Turma } from '../domain/entities/Turma';
+import { Nota } from '../domain/entities/Nota';
 
 export { AutenticarUsuarioUseCase } from './AutenticarUsuarioUseCase';
 export { ValidarTokenUseCase } from './ValidarTokenUseCase';
@@ -38,10 +40,56 @@ export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
     private readonly authService: AuthServicePort,
   ) {}
 
-  async executar(_input: CadastrarUsuarioInput): Promise<UsuarioResumoOutput> {
-    void this.usuarioRepo;
-    void this.authService;
-    throw new DomainError('RF03 (CadastrarUsuarioUseCase) pendente de implementação (#15).', 'NOT_IMPLEMENTED');
+  async executar(input: CadastrarUsuarioInput): Promise<UsuarioResumoOutput> {
+    const nome = typeof input?.nome === 'string' ? input.nome.trim() : '';
+    const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : '';
+    const matricula = typeof input?.matricula === 'string' ? input.matricula.trim() : '';
+    const senha = typeof input?.senha === 'string' ? input.senha : '';
+    const perfil = input?.perfil;
+
+    if (!nome || !email || !matricula || !senha) {
+      throw new DomainError(
+        'Nome, e-mail, documento/matrícula, senha e perfil são obrigatórios.',
+        'VALIDATION_ERROR',
+      );
+    }
+
+    if (!['ALUNO', 'PROFESSOR'].includes(perfil)) {
+      throw new DomainError(
+        'O cadastro permite somente os perfis ALUNO ou PROFESSOR.',
+        'VALIDATION_ERROR',
+      );
+    }
+
+    if (!email.includes('@')) {
+      throw new DomainError('E-mail inválido.', 'VALIDATION_ERROR');
+    }
+
+    const existente = await this.usuarioRepo.buscarPorEmailOuMatricula(email);
+    if (existente) {
+      const campo = existente.email === email ? 'e-mail' : 'documento/matrícula';
+      throw new DomainError(`Já existe um usuário com este ${campo}.`, 'CONFLICT');
+    }
+
+    const senhaHash = await this.authService.gerarHashSenha(senha);
+    const usuario = new Usuario({
+      id: crypto.randomUUID(),
+      nome,
+      email,
+      matricula,
+      senhaHash,
+      perfil,
+    });
+
+    await this.usuarioRepo.salvar(usuario);
+
+    return {
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email,
+      matricula: usuario.matricula,
+      perfil: usuario.perfil,
+    };
   }
 }
 
@@ -174,11 +222,85 @@ export class LancarNotaUseCase implements LancarNotaPort {
     private readonly matriculaRepo: MatriculaRepoPort,
   ) {}
 
-  async executar(_input: LancarNotaInput): Promise<NotaOutput> {
-    void this.notaRepo;
-    void this.turmaRepo;
-    void this.matriculaRepo;
-    throw new DomainError('RF08 (LancarNotaUseCase) pendente de implementação (#18).', 'NOT_IMPLEMENTED');
+  async executar(input: LancarNotaInput): Promise<NotaOutput> {
+    const professorId = typeof input?.professorAutenticadoId === 'string'
+      ? input.professorAutenticadoId.trim()
+      : '';
+    const turmaId = typeof input?.turmaId === 'string' ? input.turmaId.trim() : '';
+    const alunoId = typeof input?.alunoId === 'string' ? input.alunoId.trim() : '';
+    const avaliacao = typeof input?.avaliacao === 'string' ? input.avaliacao.trim() : '';
+    const valor = typeof input?.valor === 'number' ? input.valor : Number.NaN;
+
+    if (!professorId || !turmaId || !alunoId) {
+      throw new DomainError(
+        'Professor, turma e aluno são obrigatórios para lançar uma nota.',
+        'VALIDATION_ERROR',
+      );
+    }
+
+    const turma = await this.turmaRepo.buscarPorId(turmaId);
+    if (!turma) {
+      throw new DomainError('Turma não encontrada.', 'NOT_FOUND');
+    }
+
+    if (!turma.pertenceAoProfessor(professorId)) {
+      throw new DomainError(
+        'Apenas o professor titular da turma pode lançar ou editar notas (RN02).',
+        'FORBIDDEN',
+      );
+    }
+
+    const matricula = await this.matriculaRepo.buscarPorAlunoETurma(alunoId, turmaId);
+    if (!matricula || !matricula.ativa) {
+      throw new DomainError(
+        'O aluno precisa possuir matrícula ativa na turma (RN04).',
+        'VALIDATION_ERROR',
+      );
+    }
+
+    if (input.notaId) {
+      const notaAtual = await this.notaRepo.buscarPorId(input.notaId);
+      if (!notaAtual) {
+        throw new DomainError('Nota não encontrada.', 'NOT_FOUND');
+      }
+
+      if (notaAtual.turmaId !== turmaId || notaAtual.alunoId !== alunoId) {
+        throw new DomainError(
+          'A turma e o aluno não correspondem à nota informada.',
+          'VALIDATION_ERROR',
+        );
+      }
+
+      const notaAtualizada = new Nota({
+        id: notaAtual.id,
+        alunoId: notaAtual.alunoId,
+        turmaId: notaAtual.turmaId,
+        avaliacao: avaliacao || notaAtual.avaliacao,
+        valor,
+      });
+      await this.notaRepo.atualizar(notaAtualizada);
+      return this.mapearNota(notaAtualizada);
+    }
+
+    const novaNota = new Nota({
+      id: crypto.randomUUID(),
+      alunoId,
+      turmaId,
+      avaliacao,
+      valor,
+    });
+    await this.notaRepo.salvar(novaNota);
+    return this.mapearNota(novaNota);
+  }
+
+  private mapearNota(nota: Nota): NotaOutput {
+    return {
+      id: nota.id,
+      turmaId: nota.turmaId,
+      alunoId: nota.alunoId,
+      avaliacao: nota.avaliacao,
+      valor: nota.valor,
+    };
   }
 }
 
