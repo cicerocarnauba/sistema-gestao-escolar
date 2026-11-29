@@ -9,9 +9,6 @@ import {
   LancarNotaInput,
   LancarNotaPort,
   ListarUsuariosPort,
-  MatriculaOutput,
-  MatricularAlunoInput,
-  MatricularAlunoPort,
   NotaOutput,
   TurmaResumoOutput,
   UsuarioResumoOutput,
@@ -29,6 +26,8 @@ import { Turma } from '../domain/entities/Turma';
 export { AutenticarUsuarioUseCase } from './AutenticarUsuarioUseCase';
 export { ValidarTokenUseCase } from './ValidarTokenUseCase';
 export { CriarTurmaUseCase } from './CriarTurmaUseCase';
+export { MatricularAlunoUseCase } from './MatricularAluno';
+export { ListarMatriculasUseCase } from './ListarMatriculasUseCase';
 
 export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
   constructor(
@@ -96,21 +95,6 @@ export class ConsultarTurmasUseCase implements ConsultarTurmasPort {
       professorId: turma.professorId,
       professorNome: nomesProfessores.get(turma.professorId),
     }));
-  }
-}
-
-export class MatricularAlunoUseCase implements MatricularAlunoPort {
-  constructor(
-    private readonly matriculaRepo: MatriculaRepoPort,
-    private readonly turmaRepo: TurmaRepoPort,
-    private readonly usuarioRepo: UsuarioRepoPort,
-  ) {}
-
-  async executar(_input: MatricularAlunoInput): Promise<MatriculaOutput> {
-    void this.matriculaRepo;
-    void this.turmaRepo;
-    void this.usuarioRepo;
-    throw new DomainError('RF05 (MatricularAlunoUseCase) pendente de implementação (#17).', 'NOT_IMPLEMENTED');
   }
 }
 
