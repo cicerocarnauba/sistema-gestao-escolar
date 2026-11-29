@@ -67,21 +67,14 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
         + executar(input: MatricularAlunoInput) : Promise<Matricula>
     }
 
-    abstract class Usuario {
+    class Usuario {
         - id : string
         - nome : string
         - email : string
-        - documento : string
+        - matricula : string
         - senhaHash : string
         - perfil : Perfil
         + possuiPerfil(perfil: Perfil) : boolean
-    }
-
-    class Aluno extends Usuario {
-        + matricula : string
-    }
-
-    class Professor extends Usuario {
     }
 
     class Turma {
@@ -107,8 +100,8 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     CriarTurmaUseCase ..> Turma : cria e vincula titular
     ConsultarTurmasUseCase ..> Turma : filtra por perfil
     MatricularAlunoUseCase ..> Matricula : garante unicidade (RN03)
-    Turma "*" --> "1" Professor : tem titular
-    Matricula "*" --> "1" Aluno : vincula
+    Turma "*" --> "1" Usuario : tem titular (PROFESSOR)
+    Matricula "*" --> "1" Usuario : vincula (ALUNO)
     Matricula "*" --> "1" Turma : vincula
 }
 

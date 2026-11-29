@@ -35,16 +35,18 @@ package "UsuarioRepositoryAdapter" as pkg_usuario_repository_adapter {
         - mapRowToEntity(row: UsuarioRow) : Usuario
     }
 
-    interface DatabaseClient {
-        + query<T>(sql: string, params?: unknown[]) : Promise<T[]>
-        + execute(sql: string, params?: unknown[]) : Promise<void>
+    class DatabaseClient {
+        + driver : 'sqlite' | 'postgres'
+        + sqlite? : Database
+        + pgPool? : Pool
+        + initSchema() : Promise<void>
     }
 
     class UsuarioRow {
         ~ id : string
         ~ nome : string
         ~ email : string
-        ~ documento : string
+        ~ matricula : string
         ~ senha_hash : string
         ~ perfil : string
     }

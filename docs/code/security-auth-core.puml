@@ -45,8 +45,14 @@ package "Security & Auth Core" as pkg_security_auth_core {
 
     class AutenticarUsuarioOutput {
         + token : string
-        + usuarioId : string
+        + usuario : UsuarioResumoOutput
+    }
+
+    class UsuarioResumoOutput {
+        + id : string
         + nome : string
+        + email : string
+        + matricula : string
         + perfil : Perfil
     }
 
@@ -56,11 +62,11 @@ package "Security & Auth Core" as pkg_security_auth_core {
         + perfil : Perfil
     }
 
-    abstract class Usuario {
+    class Usuario {
         - id : string
         - nome : string
         - email : string
-        - documento : string
+        - matricula : string
         - senhaHash : string
         - perfil : Perfil
         + possuiPerfil(perfil: Perfil) : boolean

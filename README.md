@@ -65,7 +65,7 @@ O foco é centralizar o fluxo acadêmico básico entre secretaria, professores e
 
 A aplicação segue a **Arquitetura Hexagonal (Ports and Adapters)**, isolando as regras acadêmicas de frameworks e do banco de dados.
 
-- **Domínio (núcleo):** entidades e invariantes de negócio (`Aluno`, `Professor`, `Turma`, `Matrícula`, `Nota`), sem dependência de framework web ou driver de banco.
+- **Domínio (núcleo):** entidades e invariantes de negócio (`Usuario`, `Turma`, `Matricula`, `Nota`), sem dependência de framework web ou driver de banco.
 - **Portas de entrada (Input / Driving Ports):** contratos dos casos de uso (`AutenticarUsuarioPort`, `ValidarTokenPort`, `CadastrarUsuarioPort`, `ListarUsuariosPort`, `CriarTurmaPort`, `ConsultarTurmasPort`, `MatricularAlunoPort`, `LancarNotaPort` e `ConsultarBoletimPort`), acionados por adaptadores primários (Controllers REST).
 - **Portas de saída (Output / Driven Ports):** interfaces de persistência e autenticação (`AuthServicePort`, `UsuarioRepoPort`, `TurmaRepoPort` e `NotaRepoPort`), implementadas por adaptadores secundários (`JwtBcryptAuthAdapter`, `UsuarioRepositoryAdapter`, `TurmaRepositoryAdapter` e `NotaRepositoryAdapter`).
 
@@ -152,17 +152,18 @@ Checklist dos níveis C4:
 │       │   ├── ports/
 │       │   │   ├── in/               # Input Ports (contratos dos casos de uso)
 │       │   │   └── out/              # Output Ports (contratos de repositórios e auth)
-│       │   └── usecases/             # Implementações dos casos de uso
+│       │   └── usecases/             # Implementações dos casos de uso (AutenticarUsuario, ValidarToken, ...)
 │       ├── adapters/
-│       │   ├── inbound/http/         # Rotas REST, middleware RBAC e tratador de erros
-│       │   └── outbound/             # Persistência SQL (SQLite/PostgreSQL) e JWT/bcrypt
+│       │   ├── inbound/http/         # AuthController, AuthMiddleware (JWT/RBAC), rotas REST e errorHandler
+│       │   └── outbound/             # JwtBcryptAuthAdapter, UsuarioRepositoryAdapter, SQLite/PostgreSQL e seed
 │       └── main/                     # Composição de dependências (app.ts) e servidor
 └── frontend/                         # Aplicação web React / TypeScript (Vite SPA)
     └── src/
-        ├── components/               # Layout principal e guarda de rotas por perfil
-        ├── contexts/                 # Contexto de sessão e autenticação
-        ├── pages/                    # Telas separadas por perfil (admin, professor, aluno)
-        └── services/                 # Cliente HTTP com envio automático de Bearer JWT
+        ├── components/               # Componentes modularizados (auth/, layout/, ui/, AppLayout, ProtectedRoute)
+        ├── contexts/                 # Contexto de sessão e autenticação (AuthContext)
+        ├── pages/                    # Login e telas separadas por perfil (admin, professor, aluno)
+        ├── services/                 # Cliente HTTP (api.ts com Bearer JWT) e serviços de domínio (authService.ts)
+        └── styles/                   # CSS modularizado (tokens, base, layout, login, global)
 ```
 
 ## Como executar
@@ -192,6 +193,16 @@ npm run dev
 ```
 
 Acesse no navegador: `http://localhost:5173`
+
+### 3. Usuários iniciais em desenvolvimento (RF01)
+
+Ao iniciar o backend em desenvolvimento (`NODE_ENV !== 'production'`), o seed cria automaticamente três usuários de teste (sem sobrescrever registros já existentes):
+
+| Perfil | E-mail | Matrícula | Senha |
+|---|---|---|---|
+| **Administrador** (`ADMIN`) | `admin@email.com` | `ADM001` | `adminadmin` |
+| **Professor** (`PROFESSOR`) | `professor@escola.edu.br` | `PROF001` | `123456` |
+| **Aluno** (`ALUNO`) | `aluno@escola.edu.br` | `2026001` | `123456` |
 
 ## Cronograma
 

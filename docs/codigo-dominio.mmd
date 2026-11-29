@@ -20,21 +20,13 @@ namespace Nucleo_Hexagonal_Dominio {
   }
 
   class Usuario {
-    <<abstract>>
     -id: string
     -nome: string
     -email: string
-    -documento: string
+    -matricula: string
     -senhaHash: string
     -perfil: Perfil
     +possuiPerfil(perfil: Perfil) boolean
-  }
-
-  class Aluno {
-    +matricula: string
-  }
-
-  class Professor {
   }
 
   class Turma {
@@ -74,11 +66,9 @@ namespace Nucleo_Hexagonal_Dominio {
   }
 }
 
-Usuario <|-- Aluno
-Usuario <|-- Professor
 Usuario --> Perfil : possui
-Turma "*" --> "1" Professor : tem titular
-Matricula "*" --> "1" Aluno : vincula
+Turma "*" --> "1" Usuario : tem titular (PROFESSOR)
+Matricula "*" --> "1" Usuario : vincula (ALUNO)
 Matricula "*" --> "1" Turma : vincula
 Nota "*" --> "1" Matricula : pertence a
 Boletim --> SituacaoBoletim : define
