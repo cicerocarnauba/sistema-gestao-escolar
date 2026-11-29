@@ -1,28 +1,16 @@
-export interface AlunoResumo {
-  id: string;
-  nome: string;
-  email: string;
-  matricula: string;
-  perfil: 'ALUNO';
-  ativo: boolean;
-}
-
-export interface TurmaResumo {
-  id: string;
-  codigo: string;
-  disciplina: string;
-  periodoLetivo: string;
-  professorId: string;
-  professorNome: string;
-  status: 'ATIVA' | 'ENCERRADA';
-}
-
 export interface MatricularAlunoRequest {
   alunoId: string;
   turmaId: string;
 }
 
-export interface Matricula {
+export interface MatriculaOutput {
+  id: string;
+  alunoId: string;
+  turmaId: string;
+  ativa: boolean;
+}
+
+export interface MatriculaDetalhada {
   id: string;
   alunoId: string;
   alunoNome: string;
@@ -32,6 +20,6 @@ export interface Matricula {
   turmaDisciplina: string;
   periodoLetivo: string;
   professorNome: string;
-  status: 'ATIVA' | 'CANCELADA';
-  criadoEm: string;
+  ativa: boolean;
+  criadaEm: string;
 }
