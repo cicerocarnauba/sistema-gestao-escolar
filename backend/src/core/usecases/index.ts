@@ -9,13 +9,11 @@ import {
   ItemBoletimOutput,
   LancarNotaInput,
   LancarNotaPort,
-  ListarTurmasProfessorPort,
   ListarUsuariosPort,
   MatriculaOutput,
   MatricularAlunoInput,
   MatricularAlunoPort,
   NotaOutput,
-  TurmaProfessorOutput,
   TurmaResumoOutput,
   UsuarioResumoOutput,
 } from '../ports/in';
@@ -116,7 +114,8 @@ export class ListarUsuariosUseCase implements ListarUsuariosPort {
 export class ConsultarTurmasUseCase implements ConsultarTurmasPort {
   constructor(
     private readonly turmaRepo: TurmaRepoPort,
-    private readonly usuarioRepo?: UsuarioRepoPort,
+    private readonly usuarioRepo: UsuarioRepoPort,
+    private readonly matriculaRepo: MatriculaRepoPort,
   ) {}
 
   async executar(filtro: ConsultarTurmasFiltro): Promise<TurmaResumoOutput[]> {
@@ -130,73 +129,52 @@ export class ConsultarTurmasUseCase implements ConsultarTurmasPort {
       turmas = await this.turmaRepo.listarPorAlunoMatriculado(filtro.solicitanteId);
     }
 
-    const nomesProfessores = new Map<string, string>();
-    if (this.usuarioRepo) {
-      const professores = await this.usuarioRepo.listar('PROFESSOR');
-      for (const prof of professores) {
-        nomesProfessores.set(prof.id, prof.nome);
-      }
-    }
+    const professorIds = [...new Set(turmas.map((turma) => turma.professorId))];
+    const professores = await Promise.all(
+      professorIds.map(async (professorId) => [
+        professorId,
+        await this.usuarioRepo.buscarPorId(professorId),
+      ] as const),
+    );
+    const nomesProfessores = new Map(
+      professores
+        .filter(([, professor]) => professor !== null)
+        .map(([professorId, professor]) => [professorId, professor!.nome]),
+    );
 
-    return turmas.map((turma) => ({
+    return Promise.all(turmas.map(async (turma) => {
+      const alunos = filtro.perfil === 'PROFESSOR'
+        ? await this.listarAlunosMatriculados(turma.id)
+        : undefined;
+
+      return {
         id: turma.id,
         codigo: turma.codigo,
         disciplina: turma.disciplina,
         periodoLetivo: turma.periodoLetivo,
         professorId: turma.professorId,
         professorNome: nomesProfessores.get(turma.professorId),
-      }));
+        ...(alunos ? { alunos } : {}),
+      };
+    }));
   }
-}
 
-/**
- * RF07 — Lista as turmas em que o professor autenticado é responsável,
- * incluindo somente os alunos com matrícula ativa em cada turma.
- */
-export class ListarTurmasProfessorUseCase implements ListarTurmasProfessorPort {
-  constructor(
-    private readonly turmaRepo: TurmaRepoPort,
-    private readonly matriculaRepo: MatriculaRepoPort,
-    private readonly usuarioRepo: UsuarioRepoPort,
-  ) {}
-
-  async executar(professorId: string): Promise<TurmaProfessorOutput[]> {
-    const turmas = await this.turmaRepo.listarPorProfessor(professorId);
-    const professores = await this.usuarioRepo.listar('PROFESSOR');
-    const alunos = await this.usuarioRepo.listar('ALUNO');
-
-    const nomesProfessores = new Map(
-      professores.map((professor) => [professor.id, professor.nome]),
-    );
-    const alunosPorId = new Map(
-      alunos.map((aluno) => [aluno.id, aluno]),
+  private async listarAlunosMatriculados(turmaId: string) {
+    const matriculas = await this.matriculaRepo.listarPorTurma(turmaId);
+    const alunos = await Promise.all(
+      matriculas
+        .filter((matricula) => matricula.ativa)
+        .map((matricula) => this.usuarioRepo.buscarPorId(matricula.alunoId)),
     );
 
-    return Promise.all(
-      turmas.map(async (turma) => {
-        const matriculas = await this.matriculaRepo.listarPorTurma(turma.id);
-        const alunosMatriculados = matriculas
-          .filter((matricula) => matricula.ativa)
-          .map((matricula) => alunosPorId.get(matricula.alunoId))
-          .filter((aluno): aluno is Usuario => aluno !== undefined)
-          .map((aluno) => ({
-            id: aluno.id,
-            nome: aluno.nome,
-            email: aluno.email,
-            matricula: aluno.matricula,
-          }));
-
-        return {
-          id: turma.id,
-          codigo: turma.codigo,
-          disciplina: turma.disciplina,
-          periodoLetivo: turma.periodoLetivo,
-          professorId: turma.professorId,
-          professorNome: nomesProfessores.get(turma.professorId),
-          alunos: alunosMatriculados,
-        };
-      }),
-    );
+    return alunos
+      .filter((aluno): aluno is Usuario => aluno !== null)
+      .map((aluno) => ({
+        id: aluno.id,
+        nome: aluno.nome,
+        email: aluno.email,
+        matricula: aluno.matricula,
+      }));
   }
 }
 

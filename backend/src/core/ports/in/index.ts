@@ -68,6 +68,7 @@ export interface TurmaResumoOutput {
   periodoLetivo: string;
   professorId: string;
   professorNome?: string;
+  alunos?: AlunoTurmaOutput[];
 }
 
 export interface CriarTurmaPort {
@@ -106,20 +107,6 @@ export interface AlunoTurmaOutput {
   nome: string;
   email: string;
   matricula: string;
-}
-
-export interface TurmaProfessorOutput {
-  id: string;
-  codigo: string;
-  disciplina: string;
-  periodoLetivo: string;
-  professorId: string;
-  professorNome?: string;
-  alunos: AlunoTurmaOutput[];
-}
-
-export interface ListarTurmasProfessorPort {
-  executar(professorId: string) : Promise<TurmaProfessorOutput[]>;
 }
 
 // RF08 — Lançar e Editar Notas

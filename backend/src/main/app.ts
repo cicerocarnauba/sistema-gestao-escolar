@@ -16,7 +16,6 @@ import {
   CriarTurmaUseCase,
   LancarNotaUseCase,
   ListarUsuariosUseCase,
-  ListarTurmasProfessorUseCase,
   MatricularAlunoUseCase,
   ValidarTokenUseCase,
 } from '../core/usecases';
@@ -43,12 +42,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const cadastrarUsuario = new CadastrarUsuarioUseCase(usuarioRepo, authService);
   const listarUsuarios = new ListarUsuariosUseCase(usuarioRepo);
   const criarTurma = new CriarTurmaUseCase(turmaRepo, usuarioRepo);
-  const consultarTurmas = new ConsultarTurmasUseCase(turmaRepo, usuarioRepo);
-  const listarTurmasProfessor = new ListarTurmasProfessorUseCase(
-    turmaRepo,
-    matriculaRepo,
-    usuarioRepo,
-  );
+  const consultarTurmas = new ConsultarTurmasUseCase(turmaRepo, usuarioRepo, matriculaRepo);
   const matricularAluno = new MatricularAlunoUseCase(matriculaRepo, turmaRepo, usuarioRepo);
   const lancarNota = new LancarNotaUseCase(notaRepo, turmaRepo, matriculaRepo);
   const consultarBoletim = new ConsultarBoletimUseCase(matriculaRepo, turmaRepo, notaRepo);
@@ -75,7 +69,6 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
       listarUsuarios,
       criarTurma,
       consultarTurmas,
-      listarTurmasProfessor,
       matricularAluno,
       lancarNota,
       consultarBoletim,
