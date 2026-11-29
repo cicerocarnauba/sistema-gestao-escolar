@@ -89,6 +89,7 @@ body {
   flex-direction: column;
   gap: 8px;
   margin-bottom: 18px;
+  min-width: 0;
 }
 
 .label-row {
@@ -109,7 +110,10 @@ body {
   color: var(--ink-primary);
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
+  width: 100%;
+  min-width: 0;
   height: 44px;
   padding: 0 14px;
   background: var(--canvas-white);
@@ -125,13 +129,15 @@ body {
   color: var(--ink-muted);
 }
 
-.form-field input:focus {
+.form-field input:focus,
+.form-field select:focus {
   outline: none;
   border-color: var(--cobalt-primary);
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 
-.form-field input:disabled {
+.form-field input:disabled,
+.form-field select:disabled {
   background: var(--surface-subtle);
   cursor: not-allowed;
 }

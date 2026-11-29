@@ -14,3 +14,27 @@ export interface RespostaLogin {
   token: string;
   usuario: UsuarioAutenticado;
 }
+
+export interface UsuarioResumo {
+  id: string;
+  nome: string;
+  email: string;
+  matricula: string;
+  perfil: PerfilUsuario;
+}
+
+export interface CriarTurmaPayload {
+  codigo: string;
+  disciplina: string;
+  periodoLetivo: string;
+  professorId: string;
+}
+
+export interface TurmaResumo {
+  id: string;
+  codigo: string;
+  disciplina: string;
+  periodoLetivo: string;
+  professorId: string;
+  professorNome?: string;
+}

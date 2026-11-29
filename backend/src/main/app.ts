@@ -4,7 +4,7 @@ import { DatabaseClient } from '../adapters/outbound/persistence/database';
 import {
   SqlMatriculaRepository,
   SqlNotaRepository,
-  SqlTurmaRepository,
+  TurmaRepositoryAdapter,
   UsuarioRepositoryAdapter,
 } from '../adapters/outbound/persistence/repositories';
 import { JwtBcryptAuthAdapter } from '../adapters/outbound/auth/JwtBcryptAuthAdapter';
@@ -30,7 +30,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   // Adaptadores de Saída (Driven Adapters)
   const authService = new JwtBcryptAuthAdapter();
   const usuarioRepo = new UsuarioRepositoryAdapter(db);
-  const turmaRepo = new SqlTurmaRepository(db);
+  const turmaRepo = new TurmaRepositoryAdapter(db);
   const matriculaRepo = new SqlMatriculaRepository(db);
   const notaRepo = new SqlNotaRepository(db);
 
@@ -42,7 +42,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const cadastrarUsuario = new CadastrarUsuarioUseCase(usuarioRepo, authService);
   const listarUsuarios = new ListarUsuariosUseCase(usuarioRepo);
   const criarTurma = new CriarTurmaUseCase(turmaRepo, usuarioRepo);
-  const consultarTurmas = new ConsultarTurmasUseCase(turmaRepo);
+  const consultarTurmas = new ConsultarTurmasUseCase(turmaRepo, usuarioRepo);
   const matricularAluno = new MatricularAlunoUseCase(matriculaRepo, turmaRepo, usuarioRepo);
   const lancarNota = new LancarNotaUseCase(notaRepo, turmaRepo, matriculaRepo);
   const consultarBoletim = new ConsultarBoletimUseCase(matriculaRepo, turmaRepo, notaRepo);
