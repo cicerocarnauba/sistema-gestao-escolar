@@ -5,9 +5,9 @@ import {
   SqlMatriculaRepository,
   SqlNotaRepository,
   SqlTurmaRepository,
-  SqlUsuarioRepository,
+  UsuarioRepositoryAdapter,
 } from '../adapters/outbound/persistence/repositories';
-import { JwtAuthService } from '../adapters/outbound/auth/JwtAuthService';
+import { JwtBcryptAuthAdapter } from '../adapters/outbound/auth/JwtBcryptAuthAdapter';
 import {
   AutenticarUsuarioUseCase,
   CadastrarUsuarioUseCase,
@@ -17,7 +17,9 @@ import {
   LancarNotaUseCase,
   ListarUsuariosUseCase,
   MatricularAlunoUseCase,
+  ValidarTokenUseCase,
 } from '../core/usecases';
+import { garantirUsuariosIniciaisDev } from '../adapters/outbound/persistence/seed';
 import { criarRotasApi } from '../adapters/inbound/http/routes';
 import { errorHandler } from '../adapters/inbound/http/errorHandler';
 
@@ -26,14 +28,17 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   await db.initSchema();
 
   // Adaptadores de Saída (Driven Adapters)
-  const authService = new JwtAuthService();
-  const usuarioRepo = new SqlUsuarioRepository(db);
+  const authService = new JwtBcryptAuthAdapter();
+  const usuarioRepo = new UsuarioRepositoryAdapter(db);
   const turmaRepo = new SqlTurmaRepository(db);
   const matriculaRepo = new SqlMatriculaRepository(db);
   const notaRepo = new SqlNotaRepository(db);
 
+  await garantirUsuariosIniciaisDev(usuarioRepo, authService);
+
   // Casos de Uso do Núcleo (conectados apenas às Portas)
   const autenticarUsuario = new AutenticarUsuarioUseCase(usuarioRepo, authService);
+  const validarToken = new ValidarTokenUseCase(authService);
   const cadastrarUsuario = new CadastrarUsuarioUseCase(usuarioRepo, authService);
   const listarUsuarios = new ListarUsuariosUseCase(usuarioRepo);
   const criarTurma = new CriarTurmaUseCase(turmaRepo, usuarioRepo);
@@ -58,7 +63,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
 
   app.use(
     criarRotasApi({
-      authService,
+      validarToken,
       autenticarUsuario,
       cadastrarUsuario,
       listarUsuarios,
