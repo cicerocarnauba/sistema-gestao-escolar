@@ -29,7 +29,6 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const db = new DatabaseClient();
   await db.initSchema();
 
-  // Adaptadores de Saída (Driven Adapters)
   const authService = new JwtBcryptAuthAdapter();
   const usuarioRepo = new UsuarioRepositoryAdapter(db);
   const turmaRepo = new TurmaRepositoryAdapter(db);

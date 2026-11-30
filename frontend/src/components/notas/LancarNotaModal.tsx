@@ -26,7 +26,6 @@ export function LancarNotaModal({
   onLancar,
   onFechar,
 }: LancarNotaModalProps) {
-  // [RN04] Apenas alunos com matrícula ativa podem receber nota.
   const alunosAtivos = alunos.filter((a) => a.ativa !== false);
   const [alunoId, setAlunoId] = useState(alunosAtivos[0]?.id ?? '');
   const [avaliacao, setAvaliacao] = useState('');

@@ -25,23 +25,19 @@ export function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
-              {/* Perfil autenticado (todos os perfis) */}
               <Route path="/perfil" element={<PerfilPage />} />
 
-              {/* Rotas do Administrador */}
               <Route element={<ProtectedRoute perfisPermitidos={['ADMIN']} />}>
                 <Route path="/admin/usuarios" element={<UsuariosPage />} />
                 <Route path="/admin/turmas" element={<TurmasAdminPage />} />
                 <Route path="/admin/matriculas" element={<MatriculasPage />} />
               </Route>
 
-              {/* Rotas do Professor */}
               <Route element={<ProtectedRoute perfisPermitidos={['PROFESSOR']} />}>
                 <Route path="/professor/turmas" element={<TurmasProfessorPage />} />
                 <Route path="/professor/notas" element={<Navigate to="/professor/turmas" replace />} />
               </Route>
 
-              {/* Rotas do Aluno */}
               <Route element={<ProtectedRoute perfisPermitidos={['ALUNO']} />}>
                 <Route path="/aluno/turmas" element={<TurmasAlunoPage />} />
                 <Route path="/aluno/boletim" element={<BoletimPage />} />

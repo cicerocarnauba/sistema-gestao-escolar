@@ -49,7 +49,6 @@ export function TurmasProfessorPage() {
     voltarParaTurmas();
   }
 
-  // Visão 1 — listagem das turmas vinculadas (RF07)
   if (!turmaSelecionada) {
     return (
       <section>
@@ -71,7 +70,6 @@ export function TurmasProfessorPage() {
     );
   }
 
-  // Visão 2 — alunos e notas da turma selecionada (RF08)
   return (
     <section>
       <div className="turma-breadcrumb">

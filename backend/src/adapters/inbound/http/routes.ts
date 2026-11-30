@@ -50,14 +50,11 @@ export function criarRotasApi(deps: HttpDependencies): Router {
     deps.consultarBoletim,
   );
 
-  // RF01 — POST /auth/login
   router.post('/auth/login', authController.login);
 
-  // RF03 & RF06 — POST /usuarios | GET /usuarios
   router.post('/usuarios', autenticar, exigirPerfis('ADMIN'), academicoController.postUsuario);
   router.get('/usuarios', autenticar, exigirPerfis('ADMIN'), academicoController.getUsuarios);
 
-  // RF04, RF06, RF07, RF09 — POST /turmas | GET /turmas
   router.post('/turmas', autenticar, exigirPerfis('ADMIN'), academicoController.postTurma);
   router.get(
     '/turmas',
@@ -66,7 +63,6 @@ export function criarRotasApi(deps: HttpDependencies): Router {
     academicoController.getTurmas,
   );
 
-  // RF07 — GET /professores/me/turmas
   router.get(
     '/professores/me/turmas',
     autenticar,
@@ -74,15 +70,12 @@ export function criarRotasApi(deps: HttpDependencies): Router {
     academicoController.getTurmasProfessor,
   );
 
-  // RF05 — POST /matriculas
   router.post('/matriculas', autenticar, exigirPerfis('ADMIN'), academicoController.postMatricula);
   router.get('/matriculas', autenticar, exigirPerfis('ADMIN'), academicoController.getMatriculas);
 
-  // RF08 — POST /notas | PUT /notas/:id
   router.post('/notas', autenticar, exigirPerfis('PROFESSOR'), avaliacaoController.postNota);
   router.put('/notas/:id', autenticar, exigirPerfis('PROFESSOR'), avaliacaoController.putNota);
 
-  // RF10 — GET /boletim
   router.get('/boletim', autenticar, exigirPerfis('ALUNO'), avaliacaoController.getBoletim);
 
   return router;

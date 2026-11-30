@@ -74,7 +74,6 @@ export function useTurmasProfessor() {
     [turmaSelecionada, notasPorTurma],
   );
 
-  // [RN02] Apenas o professor titular da turma pode lançar ou alterar notas.
   const professorEhTitular = Boolean(
     turmaSelecionada && usuario && turmaSelecionada.professorId === usuario.id,
   );
@@ -105,7 +104,6 @@ export function useTurmasProfessor() {
     return validarValorNota(valor);
   }
 
-  /** POST /notas — retorna true quando a nota foi salva. */
   async function lancar(dados: NovaNotaDados): Promise<boolean> {
     if (!turmaSelecionada) return false;
     setFeedback(null);
@@ -137,7 +135,6 @@ export function useTurmasProfessor() {
     }
   }
 
-  /** PUT /notas/:id — retorna true quando a nota foi atualizada. */
   async function editar(nota: Nota, avaliacao: string, valor: number): Promise<boolean> {
     if (!turmaSelecionada) return false;
     setFeedback(null);
