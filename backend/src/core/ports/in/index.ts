@@ -134,6 +134,7 @@ export interface TurmaProfessorOutput {
   professorId: string;
   professorNome?: string;
   alunos: AlunoTurmaOutput[];
+  notas: NotaOutput[];
 }
 
 export interface ListarTurmasProfessorPort {

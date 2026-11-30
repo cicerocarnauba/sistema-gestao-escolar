@@ -65,10 +65,14 @@ export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
       throw new DomainError('E-mail inválido.', 'VALIDATION_ERROR');
     }
 
-    const existente = await this.usuarioRepo.buscarPorEmailOuMatricula(email);
-    if (existente) {
-      const campo = existente.email === email ? 'e-mail' : 'documento/matrícula';
-      throw new DomainError(`Já existe um usuário com este ${campo}.`, 'CONFLICT');
+    const existenteEmail = await this.usuarioRepo.buscarPorEmailOuMatricula(email);
+    if (existenteEmail) {
+      throw new DomainError('Já existe um usuário com este e-mail.', 'CONFLICT');
+    }
+
+    const existenteMatricula = await this.usuarioRepo.buscarPorEmailOuMatricula(matricula);
+    if (existenteMatricula) {
+      throw new DomainError('Já existe um usuário com este documento/matrícula.', 'CONFLICT');
     }
 
     const senhaHash = await this.authService.gerarHashSenha(senha);
@@ -158,6 +162,7 @@ export class ListarTurmasProfessorUseCase implements ListarTurmasProfessorPort {
     private readonly turmaRepo: TurmaRepoPort,
     private readonly matriculaRepo: MatriculaRepoPort,
     private readonly usuarioRepo: UsuarioRepoPort,
+    private readonly notaRepo: NotaRepoPort,
   ) {}
 
   async executar(professorId: string): Promise<TurmaProfessorOutput[]> {
@@ -174,7 +179,10 @@ export class ListarTurmasProfessorUseCase implements ListarTurmasProfessorPort {
 
     return Promise.all(
       turmas.map(async (turma) => {
-        const matriculas = await this.matriculaRepo.listarPorTurma(turma.id);
+        const [matriculas, notas] = await Promise.all([
+          this.matriculaRepo.listarPorTurma(turma.id),
+          this.notaRepo.listarPorTurma(turma.id),
+        ]);
         const alunosMatriculados = matriculas
           .filter((matricula) => matricula.ativa)
           .map((matricula) => alunosPorId.get(matricula.alunoId))
@@ -194,6 +202,13 @@ export class ListarTurmasProfessorUseCase implements ListarTurmasProfessorPort {
           professorId: turma.professorId,
           professorNome: nomesProfessores.get(turma.professorId),
           alunos: alunosMatriculados,
+          notas: notas.map((nota) => ({
+            id: nota.id,
+            turmaId: nota.turmaId,
+            alunoId: nota.alunoId,
+            avaliacao: nota.avaliacao,
+            valor: nota.valor,
+          })),
         };
       }),
     );

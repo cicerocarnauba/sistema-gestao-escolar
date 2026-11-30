@@ -30,8 +30,6 @@ export interface TurmaRepoPort {
   listarTodas(): Promise<Turma[]>;
   listarPorProfessor(professorId: string): Promise<Turma[]>;
   listarPorAlunoMatriculado(alunoId: string): Promise<Turma[]>;
-  salvarMatricula?(matricula: Matricula): Promise<void>;
-  buscarMatriculaAtiva?(alunoId: string, turmaId: string): Promise<Matricula | null>;
 }
 
 export interface MatriculaRepoPort {

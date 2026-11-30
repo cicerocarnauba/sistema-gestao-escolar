@@ -48,6 +48,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
     turmaRepo,
     matriculaRepo,
     usuarioRepo,
+    notaRepo,
   );
   const matricularAluno = new MatricularAlunoUseCase(usuarioRepo, turmaRepo, matriculaRepo);
   const listarMatriculas = new ListarMatriculasUseCase(matriculaRepo, turmaRepo, usuarioRepo);
