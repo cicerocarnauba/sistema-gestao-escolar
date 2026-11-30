@@ -20,7 +20,7 @@ export interface NovaNotaDados {
 
 /**
  * Estado e ações da área do professor (RF07 + RF08).
- * Consome AcademicoController (GET /turmas) e AvaliacaoController (POST/PUT /notas).
+ * Consome AcademicoController (GET /professores/me/turmas) e AvaliacaoController (POST/PUT /notas).
  */
 export function useTurmasProfessor() {
   const { usuario } = useAuth();
@@ -39,7 +39,7 @@ export function useTurmasProfessor() {
     let cancelado = false;
     setCarregando(true);
 
-    listarTurmasProfessor(usuario.id, usuario.nome)
+    listarTurmasProfessor()
       .then((lista) => {
         if (cancelado) return;
         setTurmas(lista);
