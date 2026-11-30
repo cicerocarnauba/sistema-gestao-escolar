@@ -44,7 +44,7 @@ package "MatriculaRepositoryAdapter" as pkg_matricula_repository_adapter {
         + pgPool? : Pool
     }
 
-    class MatriculaRow {
+    interface MatriculaRow {
         ~ id : string
         ~ aluno_id : string
         ~ turma_id : string

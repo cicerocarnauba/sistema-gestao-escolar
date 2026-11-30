@@ -38,17 +38,17 @@ package "Security & Auth Core" as pkg_security_auth_core {
         + executar(token: string) : TokenPayload
     }
 
-    class AutenticarUsuarioInput {
+    interface AutenticarUsuarioInput {
         + identificador : string
         + senha : string
     }
 
-    class AutenticarUsuarioOutput {
+    interface AutenticarUsuarioOutput {
         + token : string
         + usuario : UsuarioResumoOutput
     }
 
-    class UsuarioResumoOutput {
+    interface UsuarioResumoOutput {
         + id : string
         + nome : string
         + email : string
@@ -56,7 +56,7 @@ package "Security & Auth Core" as pkg_security_auth_core {
         + perfil : Perfil
     }
 
-    class TokenPayload {
+    interface TokenPayload {
         + sub : string
         + email : string
         + perfil : Perfil
@@ -72,10 +72,10 @@ package "Security & Auth Core" as pkg_security_auth_core {
         + possuiPerfil(perfil: Perfil) : boolean
     }
 
-    enum Perfil {
-        ADMIN
-        PROFESSOR
-        ALUNO
+    class Perfil <<type>> {
+        "ADMIN"
+        "PROFESSOR"
+        "ALUNO"
     }
 
     AutenticarUsuarioUseCase ..> AutenticarUsuarioInput : recebe

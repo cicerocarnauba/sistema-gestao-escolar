@@ -102,6 +102,9 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
         + possuiPerfil(perfil: Perfil) : boolean
     }
 
+    class Aluno
+    class Professor
+
     class Turma {
         - id : string
         - codigo : string
@@ -121,6 +124,8 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
         + encerrar() : void
     }
 
+    Aluno --|> Usuario
+    Professor --|> Usuario
     CadastrarUsuarioUseCase ..> Usuario : cria Aluno / Professor
     ListarUsuariosUseCase ..> Usuario : consulta
     CriarTurmaUseCase ..> Turma : cria e vincula titular

@@ -39,13 +39,13 @@ package "NotaRepositoryAdapter" as pkg_nota_repository_adapter {
         - mapRowToEntity(row: NotaRow) : Nota
     }
 
-    interface DatabaseClient {
+    class DatabaseClient {
         + driver : 'sqlite' | 'postgres'
         + sqlite? : Database
         + pgPool? : Pool
     }
 
-    class NotaRow {
+    interface NotaRow {
         ~ id : string
         ~ aluno_id : string
         ~ turma_id : string

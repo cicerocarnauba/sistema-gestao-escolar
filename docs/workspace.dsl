@@ -12,9 +12,9 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
             apiBackend = container "API de Gestão Escolar (Backend)" "Implementa os casos de uso e regras de negócio acadêmicas seguindo a Arquitetura Hexagonal (Ports and Adapters)." "Node.js / TypeScript (REST API)" {
 
                 # Faixa 1: Driving Side (Adaptadores de Entrada REST)
-                authController = component "AuthController" "POST /auth/login e middleware RBAC/JWT para autenticação e autorização por perfil (RF01, RF02)." "Express / Driving Adapter"
-                academicoController = component "AcademicoController" "POST/GET /usuarios, POST/GET /turmas, GET /professores/me/turmas e POST/GET /matriculas para gestão acadêmica (RF03 a RF07, RF09)." "Express / Driving Adapter"
-                avaliacaoController = component "AvaliacaoController" "POST/PUT /notas e GET /boletim para lançamento de notas e consulta de boletim (RF08, RF10)." "Express / Driving Adapter"
+                authController = component "Autenticação HTTP" "AuthController atende POST /auth/login (RF01). AuthMiddleware valida JWT e aplica RBAC nas rotas protegidas (RF02)." "Express / Driving Adapter"
+                academicoController = component "AcademicoController" "Gerencia usuários, turmas e matrículas (RF03 a RF07). No RF09, GET /turmas lista as turmas com matrícula ativa do aluno." "Express / Driving Adapter"
+                avaliacaoController = component "AvaliacaoController" "POST /notas, PUT /notas/:id e GET /boletim para lançamento de notas e consulta de boletim (RF08, RF10)." "Express / Driving Adapter"
 
                 # Faixas 2 e 3: Núcleo Hexagonal (Casos de Uso, Domínio e Portas)
                 group "Núcleo Hexagonal (Casos de Uso, Domínio e Portas)" {
@@ -50,7 +50,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         # Relacionamentos Nível 3: Frontend -> Driving Adapters
         webApp -> authController "POST /auth/login" "JSON / HTTPS"
         webApp -> academicoController "/usuarios, /turmas, /professores/me/turmas, /matriculas" "JSON / HTTPS"
-        webApp -> avaliacaoController "POST/PUT /notas · GET /boletim" "JSON / HTTPS"
+        webApp -> avaliacaoController "POST /notas · PUT /notas/:id · GET /boletim" "JSON / HTTPS"
 
         # Driving Adapters -> Core (Input Ports)
         authController -> securityComponent "Aciona Input Ports"
@@ -70,11 +70,11 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         avaliacaoCore -> notaRepoPort "Notas e boletim"
 
         # Output Ports -> Driven Adapters (em runtime, via Inversão de Dependência)
-        authServicePort -> authAdapter "Implementado por (DIP)"
-        usuarioRepoPort -> usuarioRepository "Implementado por (DIP)"
-        turmaRepoPort -> turmaRepository "Implementado por (DIP)"
-        matriculaRepoPort -> matriculaRepository "Implementado por (DIP)"
-        notaRepoPort -> notaRepository "Implementado por (DIP)"
+        authServicePort -> authAdapter "Implementação injetada em execução"
+        usuarioRepoPort -> usuarioRepository "Implementação injetada em execução"
+        turmaRepoPort -> turmaRepository "Implementação injetada em execução"
+        matriculaRepoPort -> matriculaRepository "Implementação injetada em execução"
+        notaRepoPort -> notaRepository "Implementação injetada em execução"
 
         # Driven Adapters -> Banco de Dados
         usuarioRepository -> database "Lê e grava usuários" "SQL"
@@ -109,7 +109,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         # ------------------------------------------------------------
         image authController "CodeAuthController" {
             image "img/code/auth-controller.svg"
-            title "Code View: Sistema de Gestão Escolar - AuthController"
+            title "Code View: Sistema de Gestão Escolar - Autenticação HTTP"
         }
 
         image academicoController "CodeAcademicoController" {

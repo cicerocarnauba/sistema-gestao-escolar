@@ -125,6 +125,8 @@ Checklist dos níveis C4:
 
 [![C3 — Diagrama de Componentes](docs/img/componentes.svg)](docs/img/componentes.svg)
 
+No C3, as setas das portas de saída para os adaptadores mostram a ligação em execução. No código, os adaptadores implementam as interfaces do núcleo e são injetados em `backend/src/main/app.ts`.
+
 #### C4 — Diagrama de Código (`Security & Auth Core`)
 
 Exemplo em destaque (componente do núcleo responsável por RF01/RF02):
@@ -134,7 +136,7 @@ Exemplo em destaque (componente do núcleo responsável por RF01/RF02):
 Demais diagramas de código C4 (um por componente do C3):
 
 - **Driving Adapters (Entrada HTTP):**
-  - [`AuthController`](docs/img/code/auth-controller.svg) ([`.puml`](docs/code/auth-controller.puml))
+  - [Autenticação HTTP (`AuthController` e `AuthMiddleware`)](docs/img/code/auth-controller.svg) ([`.puml`](docs/code/auth-controller.puml))
   - [`AcademicoController`](docs/img/code/academico-controller.svg) ([`.puml`](docs/code/academico-controller.puml))
   - [`AvaliacaoController`](docs/img/code/avaliacao-controller.svg) ([`.puml`](docs/code/avaliacao-controller.puml))
 - **Núcleo Hexagonal (Casos de Uso e Domínio):**

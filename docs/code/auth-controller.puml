@@ -18,7 +18,7 @@ skinparam arrowFontColor #222222
 skinparam noteBackgroundColor #FAFAFA
 skinparam noteBorderColor #666666
 
-package "AuthController" as pkg_auth_controller {
+package "Autenticação HTTP" as pkg_auth_controller {
     interface AutenticarUsuarioPort {
         + executar(input: AutenticarUsuarioInput) : Promise<AutenticarUsuarioOutput>
     }
@@ -38,15 +38,20 @@ package "AuthController" as pkg_auth_controller {
         + exigirPerfis(perfis: readonly Perfil[]) : RequestHandler
     }
 
-    class LoginRequestDTO {
+    interface LoginRequestDTO {
         + identificador : string
         + senha : string
     }
 
-    class LoginResponseDTO {
+    interface LoginResponseDTO {
         + token : string
         + usuario : UsuarioResumoDTO
     }
+
+    note right of AuthMiddleware
+        Executado nas rotas protegidas antes
+        dos controllers acadêmico e de avaliação.
+    end note
 
     AuthController ..> AutenticarUsuarioPort : aciona (RF01)
     AuthController ..> LoginRequestDTO : valida corpo
@@ -54,5 +59,5 @@ package "AuthController" as pkg_auth_controller {
     AuthMiddleware ..> ValidarTokenPort : valida Bearer JWT (RF02)
 }
 
-caption \n<size:15><b>Code View: Sistema de Gestão Escolar - AuthController</b></size>
+caption \n<size:15><b>Code View: Sistema de Gestão Escolar - Autenticação HTTP</b></size>
 @enduml

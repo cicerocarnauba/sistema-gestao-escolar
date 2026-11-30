@@ -42,7 +42,7 @@ package "UsuarioRepositoryAdapter" as pkg_usuario_repository_adapter {
         + initSchema() : Promise<void>
     }
 
-    class UsuarioRow {
+    interface UsuarioRow {
         ~ id : string
         ~ nome : string
         ~ email : string

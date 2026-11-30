@@ -35,7 +35,7 @@ package "AvaliacaoController" as pkg_avaliacao_controller {
         + getBoletim(req: Request, res: Response, next: NextFunction) : Promise<void>
     }
 
-    class LancarNotaInput {
+    interface LancarNotaInput {
         + notaId? : string
         + professorAutenticadoId : string
         + turmaId : string
@@ -44,7 +44,7 @@ package "AvaliacaoController" as pkg_avaliacao_controller {
         + valor : number
     }
 
-    class NotaOutput {
+    interface NotaOutput {
         + id : string
         + turmaId : string
         + alunoId : string
@@ -52,7 +52,7 @@ package "AvaliacaoController" as pkg_avaliacao_controller {
         + valor : number
     }
 
-    class ItemBoletimOutput {
+    interface ItemBoletimOutput {
         + turmaId : string
         + codigoTurma : string
         + disciplina : string

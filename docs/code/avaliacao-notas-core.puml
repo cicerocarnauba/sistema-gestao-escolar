@@ -41,7 +41,7 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
         + executar(alunoId: string, solicitante: SolicitanteAutenticado) : Promise<ItemBoletimOutput[]>
     }
 
-    class LancarNotaInput {
+    interface LancarNotaInput {
         + notaId? : string
         + professorAutenticadoId : string
         + turmaId : string
@@ -70,10 +70,10 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
         + {static} calcular(turmaId: string, notas: number[]) : Boletim
     }
 
-    enum SituacaoAcademica {
-        EM_ANDAMENTO
-        APROVADO
-        REPROVADO
+    class SituacaoAcademica <<type>> {
+        "EM_ANDAMENTO"
+        "APROVADO"
+        "REPROVADO"
     }
 
     LancarNotaUseCase ..> LancarNotaInput : recebe

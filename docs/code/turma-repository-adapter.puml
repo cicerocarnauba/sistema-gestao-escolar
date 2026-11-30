@@ -40,13 +40,13 @@ package "TurmaRepositoryAdapter" as pkg_turma_repository_adapter {
         + listarPorAlunoMatriculado(alunoId: string) : Promise<Turma[]>
     }
 
-    interface DatabaseClient {
+    class DatabaseClient {
         + driver : 'sqlite' | 'postgres'
         + sqlite? : Database
         + pgPool? : Pool
     }
 
-    class TurmaRow {
+    interface TurmaRow {
         ~ id : string
         ~ codigo : string
         ~ disciplina : string

@@ -26,16 +26,16 @@ package "AuthServicePort" as pkg_auth_service_port {
         + verificarToken(token: string) : TokenPayload
     }
 
-    class TokenPayload {
+    interface TokenPayload {
         + sub : string
         + email : string
         + perfil : Perfil
     }
 
-    enum Perfil {
-        ADMIN
-        PROFESSOR
-        ALUNO
+    class Perfil <<type>> {
+        "ADMIN"
+        "PROFESSOR"
+        "ALUNO"
     }
 
     AuthServicePort ..> TokenPayload : emite e verifica

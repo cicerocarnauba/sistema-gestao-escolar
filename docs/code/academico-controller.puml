@@ -64,7 +64,7 @@ package "AcademicoController" as pkg_academico_controller {
         + getMatriculas(req: Request, res: Response, next: NextFunction) : Promise<void>
     }
 
-    class TurmaResumoOutput {
+    interface TurmaResumoOutput {
         + id : string
         + codigo : string
         + disciplina : string
@@ -73,7 +73,7 @@ package "AcademicoController" as pkg_academico_controller {
         + professorNome? : string
     }
 
-    class TurmaProfessorOutput {
+    interface TurmaProfessorOutput {
         + id : string
         + codigo : string
         + disciplina : string
@@ -84,7 +84,7 @@ package "AcademicoController" as pkg_academico_controller {
         + notas : NotaOutput[]
     }
 
-    class AlunoTurmaOutput {
+    interface AlunoTurmaOutput {
         + id : string
         + nome : string
         + email : string
@@ -94,7 +94,7 @@ package "AcademicoController" as pkg_academico_controller {
     AcademicoController ..> CadastrarUsuarioPort : POST /usuarios (RF03)
     AcademicoController ..> ListarUsuariosPort : GET /usuarios (RF06)
     AcademicoController ..> CriarTurmaPort : POST /turmas (RF04)
-    AcademicoController ..> ConsultarTurmasPort : GET /turmas (resumo por perfil)
+    AcademicoController ..> ConsultarTurmasPort : GET /turmas (RF06, RF09 e resumo de RF07)
     AcademicoController ..> ListarTurmasProfessorPort : GET /professores/me/turmas (RF07)
     AcademicoController ..> MatricularAlunoPort : POST /matriculas (RF05)
     AcademicoController ..> ListarMatriculasPort : GET /matriculas (RF05/RF06)
