@@ -164,6 +164,42 @@
   border: 1px solid var(--cobalt-border);
   padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+}
+
+.panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.badge-role {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-hairline);
+}
+
+.badge-role-aluno {
+  background: var(--cobalt-tint);
+  color: var(--cobalt-primary);
+  border-color: var(--cobalt-border);
+}
+
+.badge-role-professor {
+  background: var(--status-approved-bg);
+  color: var(--status-approved);
+  border-color: #bbf7d0;
+}
+
+.badge-role-admin {
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border-color: var(--line-strong);
 }
 
 .data-table-wrapper {
