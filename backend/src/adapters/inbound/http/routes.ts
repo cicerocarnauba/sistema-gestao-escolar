@@ -6,7 +6,9 @@ import {
   ConsultarTurmasPort,
   CriarTurmaPort,
   LancarNotaPort,
+  ListarMatriculasPort,
   ListarUsuariosPort,
+  ListarTurmasProfessorPort,
   MatricularAlunoPort,
   ValidarTokenPort,
 } from '../../../core/ports/in';
@@ -21,7 +23,9 @@ export interface HttpDependencies {
   listarUsuarios: ListarUsuariosPort;
   criarTurma: CriarTurmaPort;
   consultarTurmas: ConsultarTurmasPort;
+  listarTurmasProfessor: ListarTurmasProfessorPort;
   matricularAluno: MatricularAlunoPort;
+  listarMatriculas: ListarMatriculasPort;
   lancarNota: LancarNotaPort;
   consultarBoletim: ConsultarBoletimPort;
 }
@@ -36,7 +40,9 @@ export function criarRotasApi(deps: HttpDependencies): Router {
     deps.listarUsuarios,
     deps.criarTurma,
     deps.consultarTurmas,
+    deps.listarTurmasProfessor,
     deps.matricularAluno,
+    deps.listarMatriculas,
   );
 
   // RF01 — POST /auth/login
@@ -55,8 +61,17 @@ export function criarRotasApi(deps: HttpDependencies): Router {
     academicoController.getTurmas,
   );
 
+  // RF07 — GET /professores/me/turmas
+  router.get(
+    '/professores/me/turmas',
+    autenticar,
+    exigirPerfis('PROFESSOR'),
+    academicoController.getTurmasProfessor,
+  );
+
   // RF05 — POST /matriculas
   router.post('/matriculas', autenticar, exigirPerfis('ADMIN'), academicoController.postMatricula);
+  router.get('/matriculas', autenticar, exigirPerfis('ADMIN'), academicoController.getMatriculas);
 
   // RF08 — POST /notas | PUT /notas/:id
   router.post('/notas', autenticar, exigirPerfis('PROFESSOR'), async (req, res, next) => {
