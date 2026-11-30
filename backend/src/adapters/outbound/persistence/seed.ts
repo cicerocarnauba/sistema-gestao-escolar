@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { PerfilUsuario, Usuario } from '../../../core/domain/entities/Usuario';
+import { Perfil, Usuario } from '../../../core/domain/entities/Usuario';
 import { Turma } from '../../../core/domain/entities/Turma';
 import { AuthServicePort, TurmaRepoPort, UsuarioRepoPort } from '../../../core/ports/out';
 import { DomainError } from '../../../core/domain/errors/DomainError';
@@ -9,7 +9,7 @@ interface SeedUser {
   email: string;
   matricula: string;
   senha: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
 const USUARIOS_INICIAIS_DEV: SeedUser[] = [

@@ -53,7 +53,7 @@ export class ListarMatriculasUseCase implements ListarMatriculasPort {
         turmaDisciplina: turma.disciplina,
         periodoLetivo: turma.periodoLetivo,
         professorNome: professor.nome,
-        ativa: matricula.ativa,
+        ativa: matricula.estaAtiva(),
         criadaEm: matricula.criadaEm.toISOString(),
       };
     });

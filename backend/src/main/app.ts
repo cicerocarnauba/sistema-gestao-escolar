@@ -2,11 +2,11 @@ import cors from 'cors';
 import express, { Express } from 'express';
 import { DatabaseClient } from '../adapters/outbound/persistence/database';
 import {
-  SqlNotaRepository,
+  MatriculaRepositoryAdapter,
+  NotaRepositoryAdapter,
   TurmaRepositoryAdapter,
   UsuarioRepositoryAdapter,
 } from '../adapters/outbound/persistence/repositories';
-import { MatriculaRepositoryAdapter } from '../adapters/outbound/persistence/MatriculaRepositoryAdapter';
 import { JwtBcryptAuthAdapter } from '../adapters/outbound/auth/JwtBcryptAuthAdapter';
 import {
   AutenticarUsuarioUseCase,
@@ -33,7 +33,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const usuarioRepo = new UsuarioRepositoryAdapter(db);
   const turmaRepo = new TurmaRepositoryAdapter(db);
   const matriculaRepo = new MatriculaRepositoryAdapter(db);
-  const notaRepo = new SqlNotaRepository(db);
+  const notaRepo = new NotaRepositoryAdapter(db);
 
   await garantirUsuariosIniciaisDev(usuarioRepo, authService, turmaRepo);
 
@@ -52,7 +52,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const matricularAluno = new MatricularAlunoUseCase(usuarioRepo, turmaRepo, matriculaRepo);
   const listarMatriculas = new ListarMatriculasUseCase(matriculaRepo, turmaRepo, usuarioRepo);
   const lancarNota = new LancarNotaUseCase(notaRepo, turmaRepo, matriculaRepo);
-  const consultarBoletim = new ConsultarBoletimUseCase(turmaRepo, notaRepo);
+  const consultarBoletim = new ConsultarBoletimUseCase(matriculaRepo, turmaRepo, notaRepo);
 
   const app = express();
   const corsOrigin = process.env.CORS_ORIGIN

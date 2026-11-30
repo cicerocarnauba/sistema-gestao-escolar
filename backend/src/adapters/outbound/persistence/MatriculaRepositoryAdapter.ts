@@ -44,7 +44,7 @@ export class MatriculaRepositoryAdapter implements MatriculaRepoPort {
       matricula.id,
       matricula.alunoId,
       matricula.turmaId,
-      matricula.ativa ? 1 : 0,
+      matricula.estaAtiva() ? 1 : 0,
       matricula.criadaEm.toISOString(),
     ];
 
@@ -78,31 +78,34 @@ export class MatriculaRepositoryAdapter implements MatriculaRepoPort {
   }
 
   async atualizar(matricula: Matricula): Promise<void> {
-    const ativaInt = matricula.ativa ? 1 : 0;
+    const ativaInt = matricula.estaAtiva() ? 1 : 0;
     const criadaEmIso = matricula.criadaEm.toISOString();
+    let alteradas: number | null;
 
     if (this.db.driver === 'postgres' && this.db.pgPool) {
-      await this.db.pgPool.query(
+      const resultado = await this.db.pgPool.query(
         `UPDATE matriculas
          SET ativa = $1, criada_em = $2
-         WHERE id = $3`,
+         WHERE id = $3 AND ativa <> $1`,
         [ativaInt, criadaEmIso, matricula.id],
       );
-      return;
-    }
-
-    if (this.db.sqlite) {
-      this.db.sqlite
+      alteradas = resultado.rowCount;
+    } else if (this.db.sqlite) {
+      const resultado = this.db.sqlite
         .prepare(
           `UPDATE matriculas
            SET ativa = ?, criada_em = ?
-           WHERE id = ?`,
+           WHERE id = ? AND ativa <> ?`,
         )
-        .run(ativaInt, criadaEmIso, matricula.id);
-      return;
+        .run(ativaInt, criadaEmIso, matricula.id, ativaInt);
+      alteradas = resultado.changes;
+    } else {
+      throw new Error('Nenhum driver de banco de dados está disponível para atualizar a matrícula.');
     }
 
-    throw new Error('Nenhum driver de banco de dados está disponível para atualizar a matrícula.');
+    if (matricula.estaAtiva() && alteradas === 0) {
+      throw new DomainError(MENSAGEM_CONFLITO_RN03, 'CONFLICT');
+    }
   }
 
   async buscarPorAlunoETurma(alunoId: string, turmaId: string): Promise<Matricula | null> {

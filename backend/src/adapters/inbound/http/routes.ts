@@ -52,31 +52,31 @@ export function criarRotasApi(deps: HttpDependencies): Router {
 
   router.post('/auth/login', authController.login);
 
-  router.post('/usuarios', autenticar, exigirPerfis('ADMIN'), academicoController.postUsuario);
-  router.get('/usuarios', autenticar, exigirPerfis('ADMIN'), academicoController.getUsuarios);
+  router.post('/usuarios', autenticar, exigirPerfis(['ADMIN']), academicoController.postUsuario);
+  router.get('/usuarios', autenticar, exigirPerfis(['ADMIN']), academicoController.getUsuarios);
 
-  router.post('/turmas', autenticar, exigirPerfis('ADMIN'), academicoController.postTurma);
+  router.post('/turmas', autenticar, exigirPerfis(['ADMIN']), academicoController.postTurma);
   router.get(
     '/turmas',
     autenticar,
-    exigirPerfis('ADMIN', 'PROFESSOR', 'ALUNO'),
+    exigirPerfis(['ADMIN', 'PROFESSOR', 'ALUNO']),
     academicoController.getTurmas,
   );
 
   router.get(
     '/professores/me/turmas',
     autenticar,
-    exigirPerfis('PROFESSOR'),
+    exigirPerfis(['PROFESSOR']),
     academicoController.getTurmasProfessor,
   );
 
-  router.post('/matriculas', autenticar, exigirPerfis('ADMIN'), academicoController.postMatricula);
-  router.get('/matriculas', autenticar, exigirPerfis('ADMIN'), academicoController.getMatriculas);
+  router.post('/matriculas', autenticar, exigirPerfis(['ADMIN']), academicoController.postMatricula);
+  router.get('/matriculas', autenticar, exigirPerfis(['ADMIN']), academicoController.getMatriculas);
 
-  router.post('/notas', autenticar, exigirPerfis('PROFESSOR'), avaliacaoController.postNota);
-  router.put('/notas/:id', autenticar, exigirPerfis('PROFESSOR'), avaliacaoController.putNota);
+  router.post('/notas', autenticar, exigirPerfis(['PROFESSOR']), avaliacaoController.postNota);
+  router.put('/notas/:id', autenticar, exigirPerfis(['PROFESSOR']), avaliacaoController.putNota);
 
-  router.get('/boletim', autenticar, exigirPerfis('ALUNO'), avaliacaoController.getBoletim);
+  router.get('/boletim', autenticar, exigirPerfis(['ALUNO']), avaliacaoController.getBoletim);
 
   return router;
 }

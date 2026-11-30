@@ -39,7 +39,7 @@ export class MatricularAlunoUseCase implements MatricularAlunoPort {
     if (!aluno) {
       throw new DomainError('Aluno não encontrado.', 'NOT_FOUND');
     }
-    if (aluno.perfil !== 'ALUNO') {
+    if (!aluno.possuiPerfil('ALUNO')) {
       throw new DomainError(
         'O usuário informado não possui perfil de aluno.',
         'UNPROCESSABLE_ENTITY',
@@ -56,11 +56,11 @@ export class MatricularAlunoUseCase implements MatricularAlunoPort {
       this.matriculaRepo.listarPorAluno(alunoId),
     ]);
 
-    if (matriculaNaTurma?.ativa) {
+    if (matriculaNaTurma?.estaAtiva()) {
       throw new DomainError(MENSAGEM_CONFLITO_RN03, 'CONFLICT');
     }
 
-    const matriculasAtivas = matriculasDoAluno.filter((matricula) => matricula.ativa);
+    const matriculasAtivas = matriculasDoAluno.filter((matricula) => matricula.estaAtiva());
     if (matriculasAtivas.length > 0) {
       const todasTurmas = await this.turmaRepo.listarTodas();
       const turmasPorId = new Map(todasTurmas.map((item) => [item.id, item]));
@@ -100,7 +100,7 @@ export class MatricularAlunoUseCase implements MatricularAlunoPort {
       id: matricula.id,
       alunoId: matricula.alunoId,
       turmaId: matricula.turmaId,
-      ativa: matricula.ativa,
+      ativa: matricula.estaAtiva(),
     };
   }
 }

@@ -1,20 +1,20 @@
-import { PerfilUsuario } from '../entities/Usuario';
+import { Perfil } from '../entities/Usuario';
 import { DomainError } from '../errors/DomainError';
 
 export interface SolicitanteAutenticado {
   id: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
-export const PERFIS_USUARIO: readonly PerfilUsuario[] = ['ADMIN', 'PROFESSOR', 'ALUNO'];
+export const PERFIS_USUARIO: readonly Perfil[] = ['ADMIN', 'PROFESSOR', 'ALUNO'];
 
-export function ehPerfilValido(perfil: unknown): perfil is PerfilUsuario {
-  return typeof perfil === 'string' && PERFIS_USUARIO.includes(perfil as PerfilUsuario);
+export function ehPerfilValido(perfil: unknown): perfil is Perfil {
+  return typeof perfil === 'string' && PERFIS_USUARIO.includes(perfil as Perfil);
 }
 
 export function validarSolicitante(
   solicitante: SolicitanteAutenticado | undefined | null,
-  perfisPermitidos: readonly PerfilUsuario[],
+  perfisPermitidos: readonly Perfil[],
 ): SolicitanteAutenticado {
   if (!solicitante || typeof solicitante.id !== 'string' || !solicitante.id.trim()) {
     throw new DomainError('Usuário não autenticado.', 'UNAUTHORIZED');

@@ -5,11 +5,13 @@ import {
   ItemBoletimOutput,
   SolicitanteAutenticado,
 } from '../ports/in';
-import { NotaRepoPort, TurmaRepoPort } from '../ports/out';
+import { MatriculaRepoPort, NotaRepoPort, TurmaRepoPort } from '../ports/out';
 import { Nota } from '../domain/entities/Nota';
+import { Boletim } from '../domain/entities/Boletim';
 
 export class ConsultarBoletimUseCase implements ConsultarBoletimPort {
   constructor(
+    private readonly matriculaRepo: MatriculaRepoPort,
     private readonly turmaRepo: TurmaRepoPort,
     private readonly notaRepo: NotaRepoPort,
   ) {}
@@ -24,8 +26,14 @@ export class ConsultarBoletimUseCase implements ConsultarBoletimPort {
       throw new DomainError('Acesso negado ao boletim de outro aluno (RF02).', 'FORBIDDEN');
     }
 
+    const matriculas = await this.matriculaRepo.listarPorAluno(autenticado.id);
+    const turmasAtivasIds = matriculas
+      .filter((matricula) => matricula.estaAtiva())
+      .map((matricula) => matricula.turmaId);
+    if (turmasAtivasIds.length === 0) return [];
+
     const [turmas, todasNotas] = await Promise.all([
-      this.turmaRepo.listarPorAlunoMatriculado(autenticado.id),
+      this.turmaRepo.listarPorIds(turmasAtivasIds),
       this.notaRepo.listarPorAluno(autenticado.id),
     ]);
 
@@ -38,11 +46,10 @@ export class ConsultarBoletimUseCase implements ConsultarBoletimPort {
 
     return turmas.map((turma) => {
       const notas = notasPorTurma.get(turma.id) ?? [];
-      const valores = notas.map((n) => n.valor);
-      const { media, situacao } = Nota.calcularBoletim(valores);
+      const boletim = Boletim.calcular(turma.id, notas.map((nota) => nota.valor));
 
       return {
-        turmaId: turma.id,
+        turmaId: boletim.turmaId,
         codigoTurma: turma.codigo,
         disciplina: turma.disciplina,
         periodoLetivo: turma.periodoLetivo,
@@ -51,8 +58,8 @@ export class ConsultarBoletimUseCase implements ConsultarBoletimPort {
           avaliacao: n.avaliacao,
           valor: n.valor,
         })),
-        media,
-        situacao,
+        media: boletim.media,
+        situacao: boletim.situacao,
       };
     });
   }

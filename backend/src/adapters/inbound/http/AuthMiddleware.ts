@@ -1,5 +1,5 @@
 import { NextFunction, Request, RequestHandler, Response } from 'express';
-import { PerfilUsuario } from '../../../core/domain/entities/Usuario';
+import { Perfil } from '../../../core/domain/entities/Usuario';
 import { ehPerfilValido } from '../../../core/domain/services/AutorizacaoService';
 import { SolicitanteAutenticado, ValidarTokenPort } from '../../../core/ports/in';
 import { TokenPayload } from '../../../core/ports/out';
@@ -49,13 +49,13 @@ export class AuthMiddleware {
     }
   };
 
-  exigirPerfis = (...perfisPermitidos: PerfilUsuario[]): RequestHandler => {
+  exigirPerfis = (perfis: readonly Perfil[]): RequestHandler => {
     return (req: Request, _res: Response, next: NextFunction): void => {
       if (!req.usuario) {
         next(new DomainError('Usuário não autenticado.', 'UNAUTHORIZED'));
         return;
       }
-      if (!ehPerfilValido(req.usuario.perfil) || !perfisPermitidos.includes(req.usuario.perfil)) {
+      if (!ehPerfilValido(req.usuario.perfil) || !perfis.includes(req.usuario.perfil)) {
         next(new DomainError('Acesso negado para o perfil atual (RF02).', 'FORBIDDEN'));
         return;
       }

@@ -10,13 +10,14 @@ import {
   MatricularAlunoInput,
   MatricularAlunoPort,
 } from '../../../core/ports/in';
-import { PerfilUsuario } from '../../../core/domain/entities/Usuario';
+import { Perfil } from '../../../core/domain/entities/Usuario';
 import { DomainError } from '../../../core/domain/errors/DomainError';
 import { obterSolicitanteAutenticado } from './AuthMiddleware';
 
 /**
  * Adaptador de Entrada REST (Driving Adapter) para Gestão Acadêmica:
- * POST/GET /usuarios, POST/GET /turmas e POST /matriculas (RF03 a RF07, RF09).
+ * POST/GET /usuarios, POST/GET /turmas, GET /professores/me/turmas
+ * e POST/GET /matriculas (RF03 a RF07, RF09).
  */
 export class AcademicoController {
   constructor(
@@ -42,7 +43,7 @@ export class AcademicoController {
   public getUsuarios = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const solicitante = obterSolicitanteAutenticado(req);
-      const perfil = req.query.perfil as PerfilUsuario | undefined;
+      const perfil = req.query.perfil as Perfil | undefined;
       const resultado = await this.listarUsuarios.executar(perfil, solicitante);
       res.status(200).json(resultado);
     } catch (err) {

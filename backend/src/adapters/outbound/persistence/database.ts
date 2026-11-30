@@ -41,8 +41,18 @@ CREATE TABLE IF NOT EXISTS notas (
   aluno_id TEXT NOT NULL REFERENCES usuarios(id),
   turma_id TEXT NOT NULL REFERENCES turmas(id),
   avaliacao TEXT NOT NULL,
-  valor REAL NOT NULL CHECK (valor >= 0 AND valor <= 10)
+  valor DOUBLE PRECISION NOT NULL CHECK (valor >= 0 AND valor <= 10)
 );
+`;
+
+// Nos bancos existentes, mantenha a representação decimal já devolvida pela coluna REAL.
+const AJUSTAR_PRECISAO_NOTAS_POSTGRES = `
+DO $$
+BEGIN
+  IF pg_typeof((SELECT valor FROM notas LIMIT 0)) = 'real'::regtype THEN
+    ALTER TABLE notas ALTER COLUMN valor TYPE DOUBLE PRECISION USING valor::text::double precision;
+  END IF;
+END $$;
 `;
 
 export class DatabaseClient {
@@ -70,7 +80,7 @@ export class DatabaseClient {
 
   public async initSchema(): Promise<void> {
     if (this.driver === 'postgres' && this.pgPool) {
-      await this.pgPool.query(SCHEMA_SQL);
+      await this.pgPool.query(SCHEMA_SQL + AJUSTAR_PRECISAO_NOTAS_POSTGRES);
       return;
     }
     if (this.sqlite) {

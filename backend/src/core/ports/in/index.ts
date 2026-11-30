@@ -1,4 +1,4 @@
-import { PerfilUsuario } from '../../domain/entities/Usuario';
+import { Perfil } from '../../domain/entities/Usuario';
 import { SituacaoAcademica } from '../../domain/entities/Nota';
 import { SolicitanteAutenticado } from '../../domain/services/AutorizacaoService';
 import { TokenPayload } from '../out';
@@ -13,13 +13,7 @@ export interface AutenticarUsuarioInput {
 
 export interface AutenticarUsuarioOutput {
   token: string;
-  usuario: {
-    id: string;
-    nome: string;
-    email: string;
-    matricula: string;
-    perfil: PerfilUsuario;
-  };
+  usuario: UsuarioResumoOutput;
 }
 
 export interface AutenticarUsuarioPort {
@@ -37,7 +31,7 @@ export interface CadastrarUsuarioInput {
   email: string;
   matricula: string;
   senha: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
 export interface UsuarioResumoOutput {
@@ -45,7 +39,7 @@ export interface UsuarioResumoOutput {
   nome: string;
   email: string;
   matricula: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
 export interface CadastrarUsuarioPort {
@@ -57,7 +51,7 @@ export interface CadastrarUsuarioPort {
 
 export interface ListarUsuariosPort {
   executar(
-    filtroPerfil: PerfilUsuario | undefined,
+    filtroPerfil: Perfil | undefined,
     solicitante: SolicitanteAutenticado,
   ): Promise<UsuarioResumoOutput[]>;
 }
@@ -88,7 +82,7 @@ export interface CriarTurmaPort {
 
 export interface ConsultarTurmasFiltro {
   solicitanteId: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
 export interface ConsultarTurmasPort {
@@ -185,12 +179,18 @@ export interface LancarNotaPort {
 }
 
 // RF10 — Visualizar Boletim Acadêmico
+export interface NotaResumo {
+  id: string;
+  avaliacao: string;
+  valor: number;
+}
+
 export interface ItemBoletimOutput {
   turmaId: string;
   codigoTurma: string;
   disciplina: string;
   periodoLetivo: string;
-  notas: Array<{ id: string; avaliacao: string; valor: number }>;
+  notas: NotaResumo[];
   media: number | null;
   situacao: SituacaoAcademica;
 }

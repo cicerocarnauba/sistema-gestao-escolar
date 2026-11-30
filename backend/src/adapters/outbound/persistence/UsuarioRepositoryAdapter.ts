@@ -1,5 +1,5 @@
 import { UsuarioRepoPort } from '../../../core/ports/out';
-import { PerfilUsuario, Usuario } from '../../../core/domain/entities/Usuario';
+import { Perfil, Usuario } from '../../../core/domain/entities/Usuario';
 import { DatabaseClient } from './database';
 
 interface UsuarioRow {
@@ -8,7 +8,7 @@ interface UsuarioRow {
   email: string;
   matricula: string;
   senha_hash: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
 export class UsuarioRepositoryAdapter implements UsuarioRepoPort {
@@ -110,7 +110,7 @@ export class UsuarioRepositoryAdapter implements UsuarioRepoPort {
     return null;
   }
 
-  async listar(perfil?: PerfilUsuario): Promise<Usuario[]> {
+  async listar(perfil?: Perfil): Promise<Usuario[]> {
     if (this.db.driver === 'postgres' && this.db.pgPool) {
       if (perfil) {
         const { rows } = await this.db.pgPool.query<UsuarioRow>(

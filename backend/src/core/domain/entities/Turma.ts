@@ -40,11 +40,7 @@ export class Turma {
    * [RN02] Vínculo Obrigatório do Professor:
    * Apenas o professor titular da turma pode lançar ou editar notas nela.
    */
-  public pertenceAoProfessor(professorId: string): boolean {
-    return this.professorId === professorId;
-  }
-
   public professorETitular(professorId: string): boolean {
-    return this.pertenceAoProfessor(professorId);
+    return this.professorId === professorId;
   }
 }

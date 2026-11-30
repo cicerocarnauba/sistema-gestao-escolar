@@ -112,6 +112,35 @@ export class TurmaRepositoryAdapter implements TurmaRepoPort {
     return null;
   }
 
+  async listarPorIds(ids: readonly string[]): Promise<Turma[]> {
+    if (ids.length === 0) return [];
+
+    if (this.db.driver === 'postgres' && this.db.pgPool) {
+      const { rows } = await this.db.pgPool.query<TurmaRow>(
+        `SELECT id, codigo, disciplina, periodo_letivo, professor_id
+         FROM turmas
+         WHERE id = ANY($1::text[])
+         ORDER BY periodo_letivo DESC, codigo ASC`,
+        [ids],
+      );
+      return rows.map((row) => this.mapTurmaRowToEntity(row));
+    }
+
+    if (this.db.sqlite) {
+      const rows = this.db.sqlite
+        .prepare(
+          `SELECT id, codigo, disciplina, periodo_letivo, professor_id
+           FROM turmas
+           WHERE id IN (SELECT value FROM json_each(?))
+           ORDER BY periodo_letivo DESC, codigo ASC`,
+        )
+        .all(JSON.stringify(ids)) as TurmaRow[];
+      return rows.map((row) => this.mapTurmaRowToEntity(row));
+    }
+
+    return [];
+  }
+
   async listarTodas(): Promise<Turma[]> {
     if (this.db.driver === 'postgres' && this.db.pgPool) {
       const { rows } = await this.db.pgPool.query<TurmaRow>(

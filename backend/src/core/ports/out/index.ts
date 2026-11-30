@@ -1,4 +1,4 @@
-import { PerfilUsuario, Usuario } from '../../domain/entities/Usuario';
+import { Perfil, Usuario } from '../../domain/entities/Usuario';
 import { Turma } from '../../domain/entities/Turma';
 import { Matricula } from '../../domain/entities/Matricula';
 import { Nota } from '../../domain/entities/Nota';
@@ -6,7 +6,7 @@ import { Nota } from '../../domain/entities/Nota';
 export interface TokenPayload {
   sub: string;
   email: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
 export interface AuthServicePort {
@@ -20,13 +20,14 @@ export interface UsuarioRepoPort {
   salvar(usuario: Usuario): Promise<void>;
   buscarPorId(id: string): Promise<Usuario | null>;
   buscarPorEmailOuMatricula(identificador: string): Promise<Usuario | null>;
-  listar(perfil?: PerfilUsuario): Promise<Usuario[]>;
+  listar(perfil?: Perfil): Promise<Usuario[]>;
 }
 
 export interface TurmaRepoPort {
   salvar(turma: Turma): Promise<void>;
   buscarPorId(id: string): Promise<Turma | null>;
   buscarPorCodigo(codigo: string, periodoLetivo: string): Promise<Turma | null>;
+  listarPorIds(ids: readonly string[]): Promise<Turma[]>;
   listarTodas(): Promise<Turma[]>;
   listarPorProfessor(professorId: string): Promise<Turma[]>;
   listarPorAlunoMatriculado(alunoId: string): Promise<Turma[]>;

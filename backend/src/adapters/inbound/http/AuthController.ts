@@ -1,10 +1,17 @@
 import { NextFunction, Request, Response } from 'express';
-import { AutenticarUsuarioPort } from '../../../core/ports/in';
+import { AutenticarUsuarioPort, UsuarioResumoOutput } from '../../../core/ports/in';
 import { DomainError } from '../../../core/domain/errors/DomainError';
 
 export interface LoginRequestDTO {
   identificador: string;
   senha: string;
+}
+
+export type UsuarioResumoDTO = UsuarioResumoOutput;
+
+export interface LoginResponseDTO {
+  token: string;
+  usuario: UsuarioResumoDTO;
 }
 
 export class AuthController {
@@ -17,7 +24,7 @@ export class AuthController {
         throw new DomainError('Informe identificador (e-mail ou matrícula) e senha.', 'VALIDATION_ERROR');
       }
 
-      const resultado = await this.autenticarUsuario.executar({
+      const resultado: LoginResponseDTO = await this.autenticarUsuario.executar({
         identificador: body.identificador,
         senha: body.senha,
       });

@@ -1,6 +1,6 @@
 import { DomainError } from '../errors/DomainError';
 
-export type PerfilUsuario = 'ADMIN' | 'PROFESSOR' | 'ALUNO';
+export type Perfil = 'ADMIN' | 'PROFESSOR' | 'ALUNO';
 
 export interface UsuarioProps {
   id: string;
@@ -8,7 +8,7 @@ export interface UsuarioProps {
   email: string;
   matricula: string;
   senhaHash: string;
-  perfil: PerfilUsuario;
+  perfil: Perfil;
 }
 
 export class Usuario {
@@ -17,7 +17,7 @@ export class Usuario {
   public readonly email: string;
   public readonly matricula: string;
   public readonly senhaHash: string;
-  public readonly perfil: PerfilUsuario;
+  public readonly perfil: Perfil;
 
   constructor(props: UsuarioProps) {
     if (!props.nome.trim()) {
@@ -41,11 +41,11 @@ export class Usuario {
     this.perfil = props.perfil;
   }
 
-  public possuiPerfil(perfil: PerfilUsuario): boolean {
+  public possuiPerfil(perfil: Perfil): boolean {
     return this.perfil === perfil;
   }
 
-  public possuiAlgumPerfil(perfis: readonly PerfilUsuario[]): boolean {
+  public possuiAlgumPerfil(perfis: readonly Perfil[]): boolean {
     return perfis.includes(this.perfil);
   }
 }

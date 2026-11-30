@@ -7,6 +7,11 @@ import http from 'node:http';
 import jwt from 'jsonwebtoken';
 import { criarAplicacao } from '../src/main/app';
 import { JwtBcryptAuthAdapter } from '../src/adapters/outbound/auth/JwtBcryptAuthAdapter';
+import {
+  MatriculaRepositoryAdapter,
+  TurmaRepositoryAdapter,
+  UsuarioRepositoryAdapter,
+} from '../src/adapters/outbound/persistence/repositories';
 import { ValidarTokenUseCase } from '../src/core/usecases/ValidarTokenUseCase';
 import {
   CadastrarUsuarioUseCase,
@@ -16,21 +21,22 @@ import {
   ListarUsuariosUseCase,
 } from '../src/core/usecases';
 import { CriarTurmaUseCase } from '../src/core/usecases/CriarTurmaUseCase';
-import { MatricularAlunoUseCase } from '../src/core/usecases/MatricularAluno';
+import { MatricularAlunoUseCase } from '../src/core/usecases/MatricularAlunoUseCase';
 import { ListarMatriculasUseCase } from '../src/core/usecases/ListarMatriculasUseCase';
 import { ConsultarBoletimUseCase } from '../src/core/usecases/ConsultarBoletimUseCase';
 import { DomainError } from '../src/core/domain/errors/DomainError';
-import { PerfilUsuario, Usuario } from '../src/core/domain/entities/Usuario';
+import { Perfil, Usuario } from '../src/core/domain/entities/Usuario';
 import { Turma } from '../src/core/domain/entities/Turma';
 import { Matricula } from '../src/core/domain/entities/Matricula';
 import { Nota } from '../src/core/domain/entities/Nota';
+import { Boletim } from '../src/core/domain/entities/Boletim';
 import {
   MatriculaRepoPort,
   NotaRepoPort,
   TurmaRepoPort,
   UsuarioRepoPort,
 } from '../src/core/ports/out';
-import { SolicitanteAutenticado } from '../src/core/ports/in';
+import { ItemBoletimOutput, NotaOutput, SolicitanteAutenticado, TurmaProfessorOutput } from '../src/core/ports/in';
 
 function criarRepositoriosEmMemoria() {
   const usuarios: Usuario[] = [
@@ -144,6 +150,9 @@ function criarRepositoriosEmMemoria() {
         turmas.find((t) => t.codigo === codigo && t.periodoLetivo === periodo) ?? null
       );
     },
+    async listarPorIds(ids) {
+      return turmas.filter((turma) => ids.includes(turma.id));
+    },
     async listarTodas() {
       return [...turmas];
     },
@@ -152,7 +161,7 @@ function criarRepositoriosEmMemoria() {
     },
     async listarPorAlunoMatriculado(alunoId) {
       const ids = new Set(
-        matriculas.filter((m) => m.alunoId === alunoId && m.ativa).map((m) => m.turmaId),
+        matriculas.filter((m) => m.alunoId === alunoId && m.estaAtiva()).map((m) => m.turmaId),
       );
       return turmas.filter((t) => ids.has(t.id));
     },
@@ -341,7 +350,7 @@ test('Casos de uso de professor e aluno impoem RBAC e isolamento por dono no dom
     notaRepo,
   );
   const lancarNota = new LancarNotaUseCase(notaRepo, turmaRepo, matriculaRepo);
-  const consultarBoletim = new ConsultarBoletimUseCase(turmaRepo, notaRepo);
+  const consultarBoletim = new ConsultarBoletimUseCase(matriculaRepo, turmaRepo, notaRepo);
 
   const admin: SolicitanteAutenticado = { id: 'admin-1', perfil: 'ADMIN' };
   const prof1: SolicitanteAutenticado = { id: 'prof-1', perfil: 'PROFESSOR' };
@@ -356,7 +365,7 @@ test('Casos de uso de professor e aluno impoem RBAC e isolamento por dono no dom
     () =>
       consultarTurmas.executar({
         solicitanteId: 'x',
-        perfil: 'INVALIDO' as PerfilUsuario,
+        perfil: 'INVALIDO' as Perfil,
       }),
     (err: unknown) => err instanceof DomainError && err.code === 'UNAUTHORIZED',
   );
@@ -422,7 +431,19 @@ test('Casos de uso de professor e aluno impoem RBAC e isolamento por dono no dom
   );
 });
 
-test('Rotas HTTP aplicam 401 e 403 conforme matriz RBAC (ADMIN, PROFESSOR, ALUNO)', async () => {
+test('RN05 aprova uma média decimal exatamente igual a 7,0', () => {
+  const boletim = Boletim.calcular('turma-1', [6.1, 9.95, 4.95]);
+  assert.equal(boletim.media, 7);
+  assert.equal(boletim.situacao, 'APROVADO');
+});
+
+test('RN05 reprova quando a média exata fica entre 7 e o número representável anterior', () => {
+  const boletim = Boletim.calcular('turma-1', [6.999999999999999, 7]);
+  assert.equal(boletim.media, 6.999999999999999);
+  assert.equal(boletim.situacao, 'REPROVADO');
+});
+
+test('Rotas HTTP aplicam RBAC e as regras de matrícula, notas e boletim', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sge-rbac-test-'));
   const oldDbClient = process.env.DB_CLIENT;
   const oldSqlitePath = process.env.SQLITE_PATH;
@@ -465,7 +486,7 @@ test('Rotas HTTP aplicam 401 e 403 conforme matriz RBAC (ADMIN, PROFESSOR, ALUNO
     async function login(identificador: string, senha: string) {
       const res = await request('POST', '/auth/login', undefined, { identificador, senha });
       assert.equal(res.status, 200);
-      return res.json as { token: string; usuario: { id: string; perfil: PerfilUsuario } };
+      return res.json as { token: string; usuario: { id: string; perfil: Perfil } };
     }
 
     for (const [method, endpoint] of [
@@ -493,7 +514,7 @@ test('Rotas HTTP aplicam 401 e 403 conforme matriz RBAC (ADMIN, PROFESSOR, ALUNO
 
     const adminLogin = await login('admin@email.com', 'adminadmin');
     const profLogin = await login('professor@escola.edu.br', '123456');
-    const alunoLogin = await login('aluno@escola.edu.br', '123456');
+    const alunoLogin = await login('2026001', '123456');
 
     const outroProfRes = await request('POST', '/usuarios', adminLogin.token, {
       nome: 'Prof Outro',
@@ -503,17 +524,25 @@ test('Rotas HTTP aplicam 401 e 403 conforme matriz RBAC (ADMIN, PROFESSOR, ALUNO
       perfil: 'PROFESSOR',
     });
     assert.equal(outroProfRes.status, 201);
+    assert.equal('senhaHash' in outroProfRes.json, false);
     const outroProfLogin = await login('outroprof@escola.edu.br', '123456');
 
     const turmasAdmin = await request('GET', '/turmas', adminLogin.token);
     assert.equal(turmasAdmin.status, 200);
     const turmaId = (turmasAdmin.json as Array<{ id: string }>)[0].id;
 
-    const matriculaRes = await request('POST', '/matriculas', adminLogin.token, {
-      alunoId: alunoLogin.usuario.id,
-      turmaId,
-    });
+    const alunoId = alunoLogin.usuario.id;
+    const vinculo = { alunoId, turmaId };
+    const matriculaRes = await request('POST', '/matriculas', adminLogin.token, vinculo);
     assert.equal(matriculaRes.status, 201);
+    assert.equal((await request('POST', '/matriculas', adminLogin.token, vinculo)).status, 409);
+
+    const boletimSemNotas = await request('GET', '/boletim', alunoLogin.token);
+    const [itemSemNotas] = boletimSemNotas.json as ItemBoletimOutput[];
+    assert.equal(boletimSemNotas.status, 200);
+    assert.equal(itemSemNotas.media, null);
+    assert.equal(itemSemNotas.situacao, 'EM_ANDAMENTO');
+    assert.deepEqual(itemSemNotas.notas, []);
 
     assert.equal((await request('GET', '/usuarios', adminLogin.token)).status, 200);
     assert.equal((await request('GET', '/matriculas', adminLogin.token)).status, 200);
@@ -549,17 +578,37 @@ test('Rotas HTTP aplicam 401 e 403 conforme matriz RBAC (ADMIN, PROFESSOR, ALUNO
     assert.equal(notaCriada.status, 201);
     const notaId = (notaCriada.json as { id: string }).id;
 
-    assert.equal(
-      (
-        await request('PUT', `/notas/${notaId}`, profLogin.token, {
-          turmaId,
-          alunoId: alunoLogin.usuario.id,
-          avaliacao: 'AP1',
-          valor: 9.0,
-        })
-      ).status,
-      200,
-    );
+    const notaInvalida = await request('PUT', `/notas/${notaId}`, profLogin.token, {
+      ...vinculo,
+      avaliacao: 'AP1 revisada',
+      valor: 10.01,
+    });
+    assert.equal(notaInvalida.status, 400);
+    const semAvaliacao = await request('PUT', `/notas/${notaId}`, profLogin.token, {
+      ...vinculo,
+      valor: 6.99,
+    });
+    assert.equal(semAvaliacao.status, 400);
+
+    const notaEditada = await request('PUT', `/notas/${notaId}`, profLogin.token, {
+      ...vinculo,
+      avaliacao: 'AP1 revisada',
+      valor: 6.99,
+    });
+    assert.equal(notaEditada.status, 200);
+    assert.deepEqual(notaEditada.json, {
+      id: notaId,
+      ...vinculo,
+      avaliacao: 'AP1 revisada',
+      valor: 6.99,
+    });
+
+    const segundaNota = await request('POST', '/notas', profLogin.token, {
+      ...vinculo,
+      avaliacao: 'AP2',
+      valor: 7,
+    });
+    assert.equal(segundaNota.status, 201);
 
     assert.equal(
       (
@@ -574,7 +623,61 @@ test('Rotas HTTP aplicam 401 e 403 conforme matriz RBAC (ADMIN, PROFESSOR, ALUNO
     );
 
     assert.equal((await request('GET', '/turmas', alunoLogin.token)).status, 200);
-    assert.equal((await request('GET', '/boletim', alunoLogin.token)).status, 200);
+    const boletim = await request('GET', '/boletim', alunoLogin.token);
+    const [item] = boletim.json as ItemBoletimOutput[];
+    assert.equal(boletim.status, 200);
+    assert.equal(item.media, 6.995);
+    assert.equal(item.situacao, 'REPROVADO');
+    assert.deepEqual(item.notas.map(({ valor }) => valor), [6.99, 7]);
+
+    const turmasProfessor = await request('GET', '/professores/me/turmas', profLogin.token);
+    const [turmaProfessor] = turmasProfessor.json as TurmaProfessorOutput[];
+    assert.deepEqual(turmaProfessor.alunos.map(({ id }) => id), [alunoId]);
+    assert.deepEqual(turmaProfessor.notas.map(({ id }) => id), [
+      notaId,
+      (segundaNota.json as NotaOutput).id,
+    ]);
+
+    const matriculaRepo = new MatriculaRepositoryAdapter(db);
+    const matricula = await matriculaRepo.buscarPorAlunoETurma(alunoId, turmaId);
+    assert.ok(matricula);
+    matricula.encerrar();
+    await matriculaRepo.atualizar(matricula);
+
+    const notaEmMatriculaInativa = await request('PUT', `/notas/${notaId}`, profLogin.token, {
+      ...vinculo,
+      avaliacao: 'AP1',
+      valor: 8,
+    });
+    assert.equal(notaEmMatriculaInativa.status, 400);
+    assert.deepEqual((await request('GET', '/turmas', alunoLogin.token)).json, []);
+    assert.deepEqual((await request('GET', '/boletim', alunoLogin.token)).json, []);
+    const [turmaSemAlunos] = (await request('GET', '/professores/me/turmas', profLogin.token))
+      .json as TurmaProfessorOutput[];
+    assert.deepEqual(turmaSemAlunos.alunos, []);
+    assert.deepEqual(turmaSemAlunos.notas, []);
+
+    const reativacao = await request('POST', '/matriculas', adminLogin.token, vinculo);
+    assert.equal(reativacao.status, 201);
+    assert.deepEqual(reativacao.json, { id: matricula.id, ...vinculo, ativa: true });
+
+    await matriculaRepo.atualizar(matricula);
+    const matricularAluno = new MatricularAlunoUseCase(
+      new UsuarioRepositoryAdapter(db),
+      new TurmaRepositoryAdapter(db),
+      matriculaRepo,
+    );
+    const admin = { id: adminLogin.usuario.id, perfil: adminLogin.usuario.perfil };
+    const reativacoes = await Promise.allSettled([
+      matricularAluno.executar(vinculo, admin),
+      matricularAluno.executar(vinculo, admin),
+    ]);
+    assert.deepEqual(reativacoes.map(({ status }) => status).sort(), ['fulfilled', 'rejected']);
+    const rejeitada = reativacoes.find((resultado) => resultado.status === 'rejected');
+    assert.ok(rejeitada?.reason instanceof DomainError);
+    assert.equal(rejeitada.reason.code, 'CONFLICT');
+    assert.equal((await matriculaRepo.buscarPorAlunoETurma(alunoId, turmaId))?.id, matricula.id);
+
     assert.equal((await request('GET', '/usuarios', alunoLogin.token)).status, 403);
     assert.equal((await request('POST', '/usuarios', alunoLogin.token, {})).status, 403);
     assert.equal((await request('POST', '/turmas', alunoLogin.token, {})).status, 403);

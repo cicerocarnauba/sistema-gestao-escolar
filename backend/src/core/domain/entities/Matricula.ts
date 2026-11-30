@@ -12,7 +12,7 @@ export class Matricula {
   public readonly id: string;
   public readonly alunoId: string;
   public readonly turmaId: string;
-  public readonly ativa: boolean;
+  private ativa: boolean;
   public readonly criadaEm: Date;
 
   constructor(props: MatriculaProps) {
@@ -31,5 +31,13 @@ export class Matricula {
     if (Number.isNaN(this.criadaEm.getTime())) {
       throw new DomainError('Data de criação da matrícula inválida.');
     }
+  }
+
+  public estaAtiva(): boolean {
+    return this.ativa;
+  }
+
+  public encerrar(): void {
+    this.ativa = false;
   }
 }
