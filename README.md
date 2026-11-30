@@ -66,8 +66,8 @@ O foco é centralizar o fluxo acadêmico básico entre secretaria, professores e
 A aplicação segue a **Arquitetura Hexagonal (Ports and Adapters)**, isolando as regras acadêmicas de frameworks e do banco de dados.
 
 - **Domínio (núcleo):** entidades e invariantes de negócio (`Usuario`, `Turma`, `Matricula`, `Nota`), sem dependência de framework web ou driver de banco.
-- **Portas de entrada (Input / Driving Ports):** contratos dos casos de uso (`AutenticarUsuarioPort`, `ValidarTokenPort`, `CadastrarUsuarioPort`, `ListarUsuariosPort`, `CriarTurmaPort`, `ConsultarTurmasPort`, `MatricularAlunoPort`, `LancarNotaPort` e `ConsultarBoletimPort`), acionados por adaptadores primários (Controllers REST).
-- **Portas de saída (Output / Driven Ports):** interfaces de persistência e autenticação (`AuthServicePort`, `UsuarioRepoPort`, `TurmaRepoPort` e `NotaRepoPort`), implementadas por adaptadores secundários (`JwtBcryptAuthAdapter`, `UsuarioRepositoryAdapter`, `TurmaRepositoryAdapter` e `NotaRepositoryAdapter`).
+- **Portas de entrada (Input / Driving Ports):** contratos dos casos de uso (`AutenticarUsuarioPort`, `ValidarTokenPort`, `CadastrarUsuarioPort`, `ListarUsuariosPort`, `CriarTurmaPort`, `ConsultarTurmasPort`, `ListarTurmasProfessorPort`, `MatricularAlunoPort`, `ListarMatriculasPort`, `LancarNotaPort` e `ConsultarBoletimPort`), acionados por adaptadores primários (Controllers REST).
+- **Portas de saída (Output / Driven Ports):** interfaces de persistência e autenticação (`AuthServicePort`, `UsuarioRepoPort`, `TurmaRepoPort`, `MatriculaRepoPort` e `NotaRepoPort`), implementadas por adaptadores secundários (`JwtBcryptAuthAdapter`, `UsuarioRepositoryAdapter`, `TurmaRepositoryAdapter`, `MatriculaRepositoryAdapter` e `NotaRepositoryAdapter`).
 
 ### Containers (C4 — nível 2)
 
@@ -83,8 +83,8 @@ A aplicação segue a **Arquitetura Hexagonal (Ports and Adapters)**, isolando a
 |---|---|---|
 | Autenticação (RF01) | `POST /auth/login` | Público |
 | Cadastro de Usuários (RF03) | `POST /usuarios` | `ADMIN` |
-| Criação e Listagem de Turmas (RF04, RF06, RF07) | `POST /turmas` · `GET /turmas` | `ADMIN` / `PROFESSOR` |
-| Matrícula de Aluno (RF05) | `POST /matriculas` | `ADMIN` |
+| Criação e Listagem de Turmas (RF04, RF06, RF07, RF09) | `POST /turmas` · `GET /turmas` · `GET /professores/me/turmas` | `ADMIN` / `PROFESSOR` / `ALUNO` |
+| Matrícula de Aluno (RF05) | `POST /matriculas` · `GET /matriculas` | `ADMIN` |
 | Lançamento de Notas (RF08) | `POST /notas` · `PUT /notas/:id` | `PROFESSOR` |
 | Consulta de Boletim (RF09, RF10) | `GET /boletim` | `ALUNO` |
 

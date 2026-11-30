@@ -26,8 +26,6 @@ package "TurmaRepoPort" as pkg_turma_repo_port {
         + listarTodas() : Promise<Turma[]>
         + listarPorProfessor(professorId: string) : Promise<Turma[]>
         + listarPorAlunoMatriculado(alunoId: string) : Promise<Turma[]>
-        + salvarMatricula(matricula: Matricula) : Promise<void>
-        + buscarMatriculaAtiva(alunoId: string, turmaId: string) : Promise<Matricula | null>
     }
 
     class Turma {
@@ -38,15 +36,7 @@ package "TurmaRepoPort" as pkg_turma_repo_port {
         - professorId : string
     }
 
-    class Matricula {
-        - id : string
-        - alunoId : string
-        - turmaId : string
-        - ativa : boolean
-    }
-
     TurmaRepoPort ..> Turma : persiste e consulta
-    TurmaRepoPort ..> Matricula : persiste e consulta
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - TurmaRepoPort</b></size>

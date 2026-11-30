@@ -39,17 +39,29 @@ package "AcademicoController" as pkg_academico_controller {
         + executar(input: MatricularAlunoInput) : Promise<MatriculaOutput>
     }
 
+    interface ListarMatriculasPort {
+        + executar() : Promise<MatriculaDetalhadaOutput[]>
+    }
+
+    interface ListarTurmasProfessorPort {
+        + executar(professorId: string) : Promise<TurmaProfessorOutput[]>
+    }
+
     class AcademicoController {
         - cadastrarUsuario : CadastrarUsuarioPort
         - listarUsuarios : ListarUsuariosPort
         - criarTurma : CriarTurmaPort
         - consultarTurmas : ConsultarTurmasPort
+        - listarTurmasProfessor : ListarTurmasProfessorPort
         - matricularAluno : MatricularAlunoPort
+        - listarMatriculas : ListarMatriculasPort
         + postUsuario(req: Request, res: Response) : Promise<void>
         + getUsuarios(req: Request, res: Response) : Promise<void>
         + postTurma(req: Request, res: Response) : Promise<void>
         + getTurmas(req: Request, res: Response) : Promise<void>
+        + getTurmasProfessor(req: Request, res: Response) : Promise<void>
         + postMatricula(req: Request, res: Response) : Promise<void>
+        + getMatriculas(req: Request, res: Response) : Promise<void>
     }
 
     class TurmaResumoOutput {
@@ -59,25 +71,36 @@ package "AcademicoController" as pkg_academico_controller {
         + periodoLetivo : string
         + professorId : string
         + professorNome? : string
-        + alunos? : AlunoMatriculadoDTO[]
-        + notas? : NotaOutput[]
     }
 
-    class AlunoMatriculadoDTO {
+    class TurmaProfessorOutput {
+        + id : string
+        + codigo : string
+        + disciplina : string
+        + periodoLetivo : string
+        + professorId : string
+        + professorNome? : string
+        + alunos : AlunoTurmaOutput[]
+        + notas : NotaOutput[]
+    }
+
+    class AlunoTurmaOutput {
         + id : string
         + nome : string
-        + email? : string
+        + email : string
         + matricula : string
-        + ativa : boolean
     }
 
     AcademicoController ..> CadastrarUsuarioPort : POST /usuarios (RF03)
     AcademicoController ..> ListarUsuariosPort : GET /usuarios (RF06)
     AcademicoController ..> CriarTurmaPort : POST /turmas (RF04)
-    AcademicoController ..> ConsultarTurmasPort : GET /turmas (RF06, RF07, RF09)
+    AcademicoController ..> ConsultarTurmasPort : GET /turmas (RF06, RF09)
+    AcademicoController ..> ListarTurmasProfessorPort : GET /professores/me/turmas (RF07)
     AcademicoController ..> MatricularAlunoPort : POST /matriculas (RF05)
-    AcademicoController ..> TurmaResumoOutput : serializa JSON (RF07 inclui alunos e notas)
-    TurmaResumoOutput --> "*" AlunoMatriculadoDTO : alunos matriculados
+    AcademicoController ..> ListarMatriculasPort : GET /matriculas (RF05/RF06)
+    AcademicoController ..> TurmaResumoOutput : serializa JSON
+    AcademicoController ..> TurmaProfessorOutput : serializa JSON (RF07)
+    TurmaProfessorOutput --> "*" AlunoTurmaOutput : alunos matriculados
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - AcademicoController</b></size>
