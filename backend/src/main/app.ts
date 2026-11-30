@@ -37,7 +37,6 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
 
   await garantirUsuariosIniciaisDev(usuarioRepo, authService);
 
-  // Casos de Uso do Núcleo (conectados apenas às Portas)
   const autenticarUsuario = new AutenticarUsuarioUseCase(usuarioRepo, authService);
   const validarToken = new ValidarTokenUseCase(authService);
   const cadastrarUsuario = new CadastrarUsuarioUseCase(usuarioRepo, authService);
@@ -51,9 +50,8 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   );
   const matricularAluno = new MatricularAlunoUseCase(matriculaRepo, turmaRepo, usuarioRepo);
   const lancarNota = new LancarNotaUseCase(notaRepo, turmaRepo, matriculaRepo);
-  const consultarBoletim = new ConsultarBoletimUseCase(matriculaRepo, turmaRepo, notaRepo);
+  const consultarBoletim = new ConsultarBoletimUseCase(turmaRepo, notaRepo);
 
-  // Adaptador de Entrada HTTP (Driving Adapter)
   const app = express();
   app.use(cors());
   app.use(express.json());
