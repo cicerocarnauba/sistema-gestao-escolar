@@ -9,16 +9,24 @@ export class ConsultarBoletimUseCase implements ConsultarBoletimPort {
   ) { }
 
   async executar(alunoId: string): Promise<ItemBoletimOutput[]> {
-    const turmas = await this.turmaRepo.listarPorAlunoMatriculado(alunoId);
+    const [turmas, todasNotas] = await Promise.all([
+      this.turmaRepo.listarPorAlunoMatriculado(alunoId),
+      this.notaRepo.listarPorAluno(alunoId),
+    ]);
 
-    const itensBoletim: ItemBoletimOutput[] = [];
+    const notasPorTurma = new Map<string, Nota[]>();
+    for (const nota of todasNotas) {
+      const lista = notasPorTurma.get(nota.turmaId) ?? [];
+      lista.push(nota);
+      notasPorTurma.set(nota.turmaId, lista);
+    }
 
-    for (const turma of turmas) {
-      const notas = await this.notaRepo.listarPorAlunoETurma(alunoId, turma.id);
+    return turmas.map((turma) => {
+      const notas = notasPorTurma.get(turma.id) ?? [];
       const valores = notas.map((n) => n.valor);
       const { media, situacao } = Nota.calcularBoletim(valores);
 
-      itensBoletim.push({
+      return {
         turmaId: turma.id,
         codigoTurma: turma.codigo,
         disciplina: turma.disciplina,
@@ -30,9 +38,7 @@ export class ConsultarBoletimUseCase implements ConsultarBoletimPort {
         })),
         media,
         situacao,
-      });
-    }
-
-    return itensBoletim;
+      };
+    });
   }
 }

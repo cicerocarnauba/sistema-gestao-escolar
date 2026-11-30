@@ -9,7 +9,11 @@ export class JwtBcryptAuthAdapter implements AuthServicePort {
   private readonly saltRounds: number;
 
   constructor(saltRounds = 10) {
-    this.jwtSecret = process.env.JWT_SECRET || 'sge-dev-secret-change-in-prod';
+    const secret = process.env.JWT_SECRET;
+    if (!secret && process.env.NODE_ENV === 'production') {
+      throw new Error('JWT_SECRET deve ser configurado em ambiente de produção.');
+    }
+    this.jwtSecret = secret || 'sge-dev-secret-change-in-prod';
     this.jwtExpiresIn = process.env.JWT_EXPIRES_IN || '8h';
     this.saltRounds = saltRounds;
   }

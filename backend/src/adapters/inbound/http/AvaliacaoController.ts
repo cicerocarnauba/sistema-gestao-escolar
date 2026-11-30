@@ -16,6 +16,14 @@ export class AvaliacaoController {
     private readonly consultarBoletim: ConsultarBoletimPort,
   ) {}
 
+  private extrairValorNota(raw: unknown): number {
+    if (typeof raw === 'number') return raw;
+    if (typeof raw === 'string' && raw.trim() !== '') {
+      return Number(raw.replace(',', '.'));
+    }
+    return Number.NaN;
+  }
+
   public postNota = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const body = req.body as Partial<LancarNotaInput> | undefined;
@@ -30,7 +38,7 @@ export class AvaliacaoController {
         turmaId: typeof body.turmaId === 'string' ? body.turmaId : '',
         alunoId: typeof body.alunoId === 'string' ? body.alunoId : '',
         avaliacao: typeof body.avaliacao === 'string' ? body.avaliacao : '',
-        valor: typeof body.valor === 'number' ? body.valor : Number(body.valor),
+        valor: this.extrairValorNota(body.valor),
         professorAutenticadoId: req.usuario!.sub,
       });
 
@@ -55,7 +63,7 @@ export class AvaliacaoController {
         turmaId: typeof body.turmaId === 'string' ? body.turmaId : '',
         alunoId: typeof body.alunoId === 'string' ? body.alunoId : '',
         avaliacao: typeof body.avaliacao === 'string' ? body.avaliacao : '',
-        valor: typeof body.valor === 'number' ? body.valor : Number(body.valor),
+        valor: this.extrairValorNota(body.valor),
         professorAutenticadoId: req.usuario!.sub,
       });
 
