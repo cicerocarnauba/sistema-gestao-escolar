@@ -1,10 +1,4 @@
-import {
-  CriarTurmaPayload,
-  PerfilUsuario,
-  TurmaProfessor,
-  TurmaResumo,
-  UsuarioResumo,
-} from '../types';
+import { CriarTurmaPayload, TurmaProfessor, TurmaResumo } from '../types';
 import { requisicaoApi } from './api';
 
 export function criarTurma(payload: CriarTurmaPayload): Promise<TurmaResumo> {
@@ -26,9 +20,4 @@ export function listarTurmasProfessor(): Promise<TurmaProfessor[]> {
   });
 }
 
-export function listarUsuarios(perfil?: PerfilUsuario): Promise<UsuarioResumo[]> {
-  const query = perfil ? `?perfil=${encodeURIComponent(perfil)}` : '';
-  return requisicaoApi<UsuarioResumo[]>(`/usuarios${query}`, {
-    method: 'GET',
-  });
-}
+export { listarUsuarios } from './usuarioService';
