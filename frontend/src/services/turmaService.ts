@@ -1,4 +1,10 @@
-import { CriarTurmaPayload, PerfilUsuario, TurmaResumo, UsuarioResumo } from '../types';
+import {
+  CriarTurmaPayload,
+  PerfilUsuario,
+  TurmaProfessor,
+  TurmaResumo,
+  UsuarioResumo,
+} from '../types';
 import { requisicaoApi } from './api';
 
 export function criarTurma(payload: CriarTurmaPayload): Promise<TurmaResumo> {
@@ -10,6 +16,12 @@ export function criarTurma(payload: CriarTurmaPayload): Promise<TurmaResumo> {
 
 export function listarTurmas(): Promise<TurmaResumo[]> {
   return requisicaoApi<TurmaResumo[]>('/turmas', {
+    method: 'GET',
+  });
+}
+
+export function listarTurmasProfessor(): Promise<TurmaProfessor[]> {
+  return requisicaoApi<TurmaProfessor[]>('/professores/me/turmas', {
     method: 'GET',
   });
 }

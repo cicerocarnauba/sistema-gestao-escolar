@@ -39,3 +39,14 @@ export interface TurmaResumo {
   professorNome?: string;
 }
 
+export interface AlunoTurma {
+  id: string;
+  nome: string;
+  email: string;
+  matricula: string;
+}
+
+export interface TurmaProfessor extends TurmaResumo {
+  alunos: AlunoTurma[];
+}
+
