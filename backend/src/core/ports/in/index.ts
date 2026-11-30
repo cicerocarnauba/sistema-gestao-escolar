@@ -1,6 +1,9 @@
 import { PerfilUsuario } from '../../domain/entities/Usuario';
 import { SituacaoAcademica } from '../../domain/entities/Nota';
+import { SolicitanteAutenticado } from '../../domain/services/AutorizacaoService';
 import { TokenPayload } from '../out';
+
+export type { SolicitanteAutenticado };
 
 // RF01 — Autenticação de Usuário
 export interface AutenticarUsuarioInput {
@@ -46,11 +49,17 @@ export interface UsuarioResumoOutput {
 }
 
 export interface CadastrarUsuarioPort {
-  executar(input: CadastrarUsuarioInput): Promise<UsuarioResumoOutput>;
+  executar(
+    input: CadastrarUsuarioInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<UsuarioResumoOutput>;
 }
 
 export interface ListarUsuariosPort {
-  executar(filtroPerfil?: PerfilUsuario): Promise<UsuarioResumoOutput[]>;
+  executar(
+    filtroPerfil: PerfilUsuario | undefined,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<UsuarioResumoOutput[]>;
 }
 
 // RF04, RF06, RF07, RF09 — Criação e Consulta de Turmas
@@ -71,7 +80,10 @@ export interface TurmaResumoOutput {
 }
 
 export interface CriarTurmaPort {
-  executar(input: CriarTurmaInput): Promise<TurmaResumoOutput>;
+  executar(
+    input: CriarTurmaInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<TurmaResumoOutput>;
 }
 
 export interface ConsultarTurmasFiltro {
@@ -97,7 +109,10 @@ export interface MatriculaOutput {
 }
 
 export interface MatricularAlunoPort {
-  executar(input: MatricularAlunoInput): Promise<MatriculaOutput>;
+  executar(
+    input: MatricularAlunoInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<MatriculaOutput>;
 }
 
 export interface MatriculaDetalhadaOutput {
@@ -115,7 +130,7 @@ export interface MatriculaDetalhadaOutput {
 }
 
 export interface ListarMatriculasPort {
-  executar(): Promise<MatriculaDetalhadaOutput[]>;
+  executar(solicitante: SolicitanteAutenticado): Promise<MatriculaDetalhadaOutput[]>;
 }
 
 // RF07 - Listar Turmas Vinculadas ao Professor e Alunos Vinculados a uma Turma
@@ -137,7 +152,10 @@ export interface TurmaProfessorOutput {
 }
 
 export interface ListarTurmasProfessorPort {
-  executar(professorId: string): Promise<TurmaProfessorOutput[]>;
+  executar(
+    professorId: string,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<TurmaProfessorOutput[]>;
 }
 
 // RF08 — Lançar e Editar Notas
@@ -159,7 +177,10 @@ export interface NotaOutput {
 }
 
 export interface LancarNotaPort {
-  executar(input: LancarNotaInput): Promise<NotaOutput>;
+  executar(
+    input: LancarNotaInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<NotaOutput>;
 }
 
 // RF10 — Visualizar Boletim Acadêmico
@@ -174,5 +195,8 @@ export interface ItemBoletimOutput {
 }
 
 export interface ConsultarBoletimPort {
-  executar(alunoId: string): Promise<ItemBoletimOutput[]>;
+  executar(
+    alunoId: string,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<ItemBoletimOutput[]>;
 }

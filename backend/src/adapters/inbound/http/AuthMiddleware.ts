@@ -1,6 +1,7 @@
 import { NextFunction, Request, RequestHandler, Response } from 'express';
 import { PerfilUsuario } from '../../../core/domain/entities/Usuario';
-import { ValidarTokenPort } from '../../../core/ports/in';
+import { ehPerfilValido } from '../../../core/domain/services/AutorizacaoService';
+import { SolicitanteAutenticado, ValidarTokenPort } from '../../../core/ports/in';
 import { TokenPayload } from '../../../core/ports/out';
 import { DomainError } from '../../../core/domain/errors/DomainError';
 
@@ -12,6 +13,19 @@ declare global {
   }
 }
 
+export function obterSolicitanteAutenticado(req: Request): SolicitanteAutenticado {
+  if (!req.usuario || typeof req.usuario.sub !== 'string' || !req.usuario.sub.trim()) {
+    throw new DomainError('Usuário não autenticado.', 'UNAUTHORIZED');
+  }
+  if (!ehPerfilValido(req.usuario.perfil)) {
+    throw new DomainError('Perfil de usuário inválido.', 'UNAUTHORIZED');
+  }
+  return {
+    id: req.usuario.sub.trim(),
+    perfil: req.usuario.perfil,
+  };
+}
+
 /**
  * Middleware de autenticação Bearer JWT e controle de acesso por perfil (RF02).
  */
@@ -20,12 +34,13 @@ export class AuthMiddleware {
 
   autenticar = (req: Request, _res: Response, next: NextFunction): void => {
     const header = req.headers.authorization;
-    if (!header || !header.startsWith('Bearer ')) {
+    const match = typeof header === 'string' ? /^Bearer\s+(.+)$/i.exec(header.trim()) : null;
+    if (!match) {
       next(new DomainError('Token de autenticação ausente.', 'UNAUTHORIZED'));
       return;
     }
 
-    const token = header.slice('Bearer '.length).trim();
+    const token = match[1].trim();
     try {
       req.usuario = this.validarToken.executar(token);
       next();
@@ -40,7 +55,7 @@ export class AuthMiddleware {
         next(new DomainError('Usuário não autenticado.', 'UNAUTHORIZED'));
         return;
       }
-      if (!perfisPermitidos.includes(req.usuario.perfil)) {
+      if (!ehPerfilValido(req.usuario.perfil) || !perfisPermitidos.includes(req.usuario.perfil)) {
         next(new DomainError('Acesso negado para o perfil atual (RF02).', 'FORBIDDEN'));
         return;
       }
