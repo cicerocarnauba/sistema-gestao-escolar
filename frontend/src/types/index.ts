@@ -53,3 +53,19 @@ export interface TurmaResumo {
   professorId: string;
   professorNome?: string;
 }
+
+export interface NotaBoletim {
+  id: string;
+  avaliacao: string;
+  valor: number;
+}
+
+export interface ItemBoletim {
+  turmaId: string;
+  codigoTurma: string;
+  disciplina: string;
+  periodoLetivo: string;
+  notas: NotaBoletim[];
+  media: number | null;
+  situacao: SituacaoAcademica;
+}

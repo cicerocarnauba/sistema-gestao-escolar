@@ -192,6 +192,42 @@
   border: 1px solid var(--cobalt-border);
   padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+}
+
+.panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.badge-role {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-hairline);
+}
+
+.badge-role-aluno {
+  background: var(--cobalt-tint);
+  color: var(--cobalt-primary);
+  border-color: var(--cobalt-border);
+}
+
+.badge-role-professor {
+  background: var(--status-approved-bg);
+  color: var(--status-approved);
+  border-color: #bbf7d0;
+}
+
+.badge-role-admin {
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border-color: var(--line-strong);
 }
 
 .data-table-wrapper {
@@ -245,9 +281,149 @@
   font-size: 0.9rem;
 }
 
+.page-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.boletim-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.boletim-stat-card {
+  background: var(--surface-mist);
+  border: 1px solid var(--line-hairline);
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boletim-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.boletim-stat-value {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+.boletim-stat-value-approved {
+  color: var(--status-approved);
+}
+
+.boletim-stat-value-failed {
+  color: var(--status-failed);
+}
+
+.boletim-stat-value-progress {
+  color: var(--status-progress);
+}
+
+.boletim-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.boletim-notas-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.boletim-nota-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line-hairline);
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+}
+
+.boletim-nota-valor {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+.boletim-no-grades {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.boletim-media {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+.boletim-media-approved {
+  color: var(--status-approved);
+}
+
+.boletim-media-failed {
+  color: var(--status-failed);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge-icon {
+  font-size: 15px;
+}
+
+.status-badge-approved {
+  background: var(--status-approved-bg);
+  color: var(--status-approved);
+}
+
+.status-badge-failed {
+  background: var(--status-failed-bg);
+  color: var(--status-failed);
+}
+
+.status-badge-progress {
+  background: var(--status-progress-bg);
+  color: var(--status-progress);
+}
+
 @media (max-width: 920px) {
   .admin-split-grid {
     grid-template-columns: 1fr;
+  }
+
+  .boletim-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -274,5 +450,10 @@
 
   .main-container {
     padding: 24px 16px 48px;
+  }
+
+  .boletim-summary-grid,
+  .boletim-filters {
+    grid-template-columns: 1fr;
   }
 }
