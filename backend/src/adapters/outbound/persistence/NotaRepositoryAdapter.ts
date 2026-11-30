@@ -47,9 +47,9 @@ export class NotaRepositoryAdapter implements NotaRepoPort {
     if (this.db.driver === 'postgres' && this.db.pgPool) {
       await this.db.pgPool.query(
         `UPDATE notas
-         SET avaliacao = $1, valor = $2
-         WHERE id = $3`,
-        [nota.avaliacao, nota.valor, nota.id],
+         SET aluno_id = $1, turma_id = $2, avaliacao = $3, valor = $4
+         WHERE id = $5`,
+        [nota.alunoId, nota.turmaId, nota.avaliacao, nota.valor, nota.id],
       );
       return;
     }
@@ -58,10 +58,10 @@ export class NotaRepositoryAdapter implements NotaRepoPort {
       this.db.sqlite
         .prepare(
           `UPDATE notas
-           SET avaliacao = ?, valor = ?
+           SET aluno_id = ?, turma_id = ?, avaliacao = ?, valor = ?
            WHERE id = ?`,
         )
-        .run(nota.avaliacao, nota.valor, nota.id);
+        .run(nota.alunoId, nota.turmaId, nota.avaliacao, nota.valor, nota.id);
     }
   }
 
