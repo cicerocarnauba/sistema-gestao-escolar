@@ -108,7 +108,7 @@ export function TurmasProfessorPage() {
       {!professorEhTitular && (
         <AlertBanner
           variant="error"
-          message="Você não é o professor titular desta turma. O lançamento e a edição de notas estão bloqueados (RN02)."
+          message="Você não é o professor titular desta turma. O lançamento e a edição de notas estão bloqueados."
         />
       )}
 

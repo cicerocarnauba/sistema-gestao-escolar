@@ -4,10 +4,10 @@ import { ApiError } from '../services/api';
 export function mapearMensagemErro(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 403 || err.codigo === 'FORBIDDEN') {
-      return err.message || 'Você não tem permissão para realizar esta operação (RN02).';
+      return err.message || 'Você não tem permissão para realizar esta operação.';
     }
     if (err.status === 404 || err.codigo === 'NOT_FOUND') {
-      return err.message || 'Registro não encontrado ou aluno sem matrícula ativa (RN04).';
+      return err.message || 'Registro não encontrado ou aluno sem matrícula ativa.';
     }
     return err.message;
   }

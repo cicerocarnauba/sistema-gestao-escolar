@@ -94,12 +94,12 @@ export function useTurmasProfessor() {
 
   function validarPermissoes(valor: number, alunoId?: string): string | null {
     if (!professorEhTitular) {
-      return 'Apenas o professor titular desta turma pode lançar ou editar notas (RN02).';
+      return 'Apenas o professor titular desta turma pode lançar ou editar notas.';
     }
     if (alunoId) {
       const aluno = alunosDaTurma.find((a) => a.id === alunoId);
       if (!aluno || aluno.ativa === false) {
-        return 'Só é permitido lançar notas para alunos com matrícula ativa na turma (RN04).';
+        return 'Só é permitido lançar notas para alunos com matrícula ativa na turma.';
       }
     }
     return validarValorNota(valor);

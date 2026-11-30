@@ -40,7 +40,7 @@ export function NotasTabela({
         descricao={
           buscaAtiva
             ? 'Verifique o nome ou número de matrícula digitado e tente novamente.'
-            : 'Solicite à secretaria (ADMIN) a matrícula de alunos antes de lançar notas (RN04).'
+            : 'A secretaria precisa matricular alunos nesta turma antes do lançamento de notas.'
         }
       />
     );
@@ -73,7 +73,7 @@ export function NotasTabela({
                   <div className="aluno-cell">
                     <span className="aluno-nome">{aluno.nome}</span>
                     {!matriculaAtiva && (
-                      <span className="matricula-inativa-tag">Matrícula inativa (RN04)</span>
+                      <span className="matricula-inativa-tag">Matrícula inativa</span>
                     )}
                   </div>
                 </td>

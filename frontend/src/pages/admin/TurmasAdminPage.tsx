@@ -204,7 +204,7 @@ export function TurmasAdminPage() {
                 )}
               </select>
               <span className="field-hint">
-                RN02: Apenas o professor titular poderá lançar ou editar notas nesta turma.
+                Apenas o professor titular poderá lançar ou editar notas nesta turma.
               </span>
             </div>
 
