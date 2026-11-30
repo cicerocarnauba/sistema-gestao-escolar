@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { Button } from '../../components/ui/Button';
 import { MaterialIcon } from '../../components/ui/MaterialIcon';
@@ -56,26 +57,11 @@ export function TurmasAlunoPage() {
   return (
     <section>
       <header className="page-header">
-        <h1>Turmas Matriculadas</h1>
-        <p>Disciplinas ativas, período letivo e docente responsável.</p>
+        <h1>Minhas Turmas</h1>
+        <p>Abra uma turma para consultar suas notas, média e situação.</p>
       </header>
 
       <div className="panel">
-        <div className="panel-header">
-          <div>
-            <h2 className="panel-title">
-              <MaterialIcon name="school" className="field-icon" />
-              <span>Minhas Turmas</span>
-            </h2>
-            <p className="panel-subtitle">
-              Consulte as turmas em que você possui matrícula ativa.
-            </p>
-          </div>
-          <span className="badge-count">
-            {turmasFiltradas.length} {turmasFiltradas.length === 1 ? 'turma' : 'turmas'}
-          </span>
-        </div>
-
         {erro && <AlertBanner message={erro} variant="error" />}
 
         <div className="form-row-2">
@@ -152,21 +138,29 @@ export function TurmasAlunoPage() {
                   <th>Disciplina</th>
                   <th>Período Letivo</th>
                   <th>Professor Responsável</th>
+                  <th scope="col">Boletim</th>
                 </tr>
               </thead>
               <tbody>
                 {turmasFiltradas.map((turma) => (
-                  <tr key={turma.id}>
+                  <tr key={turma.id} className="turma-aluno-row">
                     <td>
                       <span className="meta-code">{turma.codigo}</span>
                     </td>
-                    <td>
-                      <strong>{turma.disciplina}</strong>
-                    </td>
+                    <td><strong>{turma.disciplina}</strong></td>
                     <td>
                       <span className="meta-code">{turma.periodoLetivo}</span>
                     </td>
                     <td>{turma.professorNome || 'Não informado'}</td>
+                    <td>
+                      <Link
+                        className="turma-disciplina-link"
+                        to={`/aluno/turmas/${encodeURIComponent(turma.id)}`}
+                        aria-label={`Abrir turma ${turma.disciplina} (${turma.codigo}, ${turma.periodoLetivo})`}
+                      >
+                        Abrir turma
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>

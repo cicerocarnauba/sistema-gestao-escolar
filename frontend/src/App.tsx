@@ -51,7 +51,8 @@ export function App() {
 
               <Route element={<ProtectedRoute perfisPermitidos={['ALUNO']} />}>
                 <Route path="/aluno/turmas" element={<TurmasAlunoPage />} />
-                <Route path="/aluno/boletim" element={<BoletimPage />} />
+                <Route path="/aluno/turmas/:turmaId" element={<BoletimPage />} />
+                <Route path="/aluno/boletim" element={<Navigate to="/aluno/turmas" replace />} />
               </Route>
             </Route>
           </Route>

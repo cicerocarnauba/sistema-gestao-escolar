@@ -45,7 +45,7 @@ O foco é centralizar o fluxo acadêmico básico entre secretaria, professores e
 | RF07 | Listar Turmas Vinculadas (com alunos matriculados) | Professor |
 | RF08 | Lançar e Editar Notas | Professor |
 | RF09 | Consultar Turmas Matriculadas | Aluno |
-| RF10 | Visualizar Boletim Acadêmico (notas, média e situação) | Aluno |
+| RF10 | Visualizar o boletim da turma (notas, média e situação) ao abri-la em Minhas Turmas | Aluno |
 
 ### Regras de negócio
 

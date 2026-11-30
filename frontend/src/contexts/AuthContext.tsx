@@ -28,7 +28,7 @@ export function rotaInicialPorPerfil(perfil?: PerfilUsuario | null): string {
     case 'PROFESSOR':
       return '/professor/turmas';
     case 'ALUNO':
-      return '/aluno/boletim';
+      return '/aluno/turmas';
     default:
       return '/login';
   }

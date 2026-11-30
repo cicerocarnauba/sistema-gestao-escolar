@@ -435,102 +435,26 @@
   flex-wrap: wrap;
 }
 
-.boletim-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+.turma-aluno-row {
+  position: relative;
 }
 
-.boletim-stat-card {
-  background: var(--surface-mist);
-  border: 1px solid var(--line-hairline);
-  border-radius: 10px;
-  padding: 16px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.boletim-stat-label {
-  font-size: 0.78rem;
+.turma-disciplina-link {
+  color: var(--cobalt-primary);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
 
-.boletim-stat-value {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-primary);
+.turma-disciplina-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
 }
 
-.boletim-stat-value-approved {
-  color: var(--status-approved);
-}
-
-.boletim-stat-value-failed {
-  color: var(--status-failed);
-}
-
-.boletim-stat-value-progress {
-  color: var(--status-progress);
-}
-
-.boletim-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.boletim-notas-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.boletim-nota-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--line-hairline);
-  font-size: 0.8125rem;
-  color: var(--ink-secondary);
-}
-
-.boletim-nota-valor {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-primary);
-}
-
-.boletim-no-grades {
-  font-size: 0.85rem;
-  color: var(--ink-muted);
-}
-
-.boletim-media {
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-primary);
-}
-
-.boletim-media-approved {
-  color: var(--status-approved);
-}
-
-.boletim-media-failed {
-  color: var(--status-failed);
+.turma-aluno-row:hover .turma-disciplina-link {
+  color: var(--cobalt-hover);
 }
 
 .status-badge {
@@ -563,12 +487,6 @@
   color: var(--status-progress);
 }
 
-@media (max-width: 920px) {
-  .boletim-summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 768px) {
   .topbar-inner {
     height: auto;
@@ -592,11 +510,6 @@
 
   .main-container {
     padding: 24px 16px 48px;
-  }
-
-  .boletim-summary-grid,
-  .boletim-filters {
-    grid-template-columns: 1fr;
   }
 }
 

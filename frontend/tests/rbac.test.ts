@@ -118,7 +118,7 @@ test('carregarSessaoValida bloqueia adulteracao de perfil no localStorage e toke
 test('rotaInicialPorPerfil e obterItensMenuPorPerfil respeitam cada perfil', () => {
   assert.equal(rotaInicialPorPerfil('ADMIN'), '/admin/turmas');
   assert.equal(rotaInicialPorPerfil('PROFESSOR'), '/professor/turmas');
-  assert.equal(rotaInicialPorPerfil('ALUNO'), '/aluno/boletim');
+  assert.equal(rotaInicialPorPerfil('ALUNO'), '/aluno/turmas');
   assert.equal(rotaInicialPorPerfil('INVALIDO' as PerfilUsuario), '/login');
 
   assert.deepEqual(
@@ -131,7 +131,7 @@ test('rotaInicialPorPerfil e obterItensMenuPorPerfil respeitam cada perfil', () 
   );
   assert.deepEqual(
     obterItensMenuPorPerfil('ALUNO').map((i) => i.caminho),
-    ['/aluno/turmas', '/aluno/boletim'],
+    ['/aluno/turmas'],
   );
   assert.deepEqual(obterItensMenuPorPerfil(null), []);
 });

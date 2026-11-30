@@ -17,7 +17,6 @@ export const ITENS_MENU: ItemMenu[] = [
   { rotulo: 'Matrículas', caminho: '/admin/matriculas', perfis: ['ADMIN'] },
   { rotulo: 'Minhas Turmas', caminho: '/professor/turmas', perfis: ['PROFESSOR'] },
   { rotulo: 'Minhas Turmas', caminho: '/aluno/turmas', perfis: ['ALUNO'] },
-  { rotulo: 'Boletim', caminho: '/aluno/boletim', perfis: ['ALUNO'] },
 ];
 
 export function obterItensMenuPorPerfil(perfil?: PerfilUsuario | null): ItemMenu[] {
