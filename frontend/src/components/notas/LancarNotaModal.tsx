@@ -1,6 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { AlunoMatriculado } from '../../types';
-import { normalizarValorNota, validarValorNota } from '../../utils/notas';
+import {
+  normalizarValorNota,
+  sanitizarEntradaNota,
+  validarDescricaoAvaliacao,
+  validarValorNota,
+} from '../../utils/notas';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
@@ -39,13 +44,14 @@ export function LancarNotaModal({
     let valido = true;
 
     if (!alunoId) {
-      setErroAluno('Selecione um aluno com matrícula ativa na turma (RN04).');
+      setErroAluno('Selecione um aluno matriculado.');
       valido = false;
     }
 
     const avaliacaoLimpa = avaliacao.trim();
-    if (!avaliacaoLimpa) {
-      setErroAvaliacao('Informe a descrição da avaliação (ex.: AV1, Trabalho).');
+    const erroDesc = validarDescricaoAvaliacao(avaliacaoLimpa);
+    if (erroDesc) {
+      setErroAvaliacao(erroDesc);
       valido = false;
     }
 
@@ -135,9 +141,10 @@ export function LancarNotaModal({
                 placeholder="8,5"
                 value={valorTexto}
                 onChange={(e) => {
-                  setValorTexto(e.target.value);
+                  setValorTexto(sanitizarEntradaNota(e.target.value, valorTexto));
                   setErroValor(null);
                 }}
+                maxLength={5}
                 disabled={salvando}
               />
               {erroValor && <span className="field-error-text">{erroValor}</span>}

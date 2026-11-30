@@ -1,5 +1,10 @@
 import { FormEvent, KeyboardEvent, useState } from 'react';
-import { normalizarValorNota, validarValorNota } from '../../utils/notas';
+import {
+  normalizarValorNota,
+  sanitizarEntradaNota,
+  validarDescricaoAvaliacao,
+  validarValorNota,
+} from '../../utils/notas';
 import { MaterialIcon } from '../ui/MaterialIcon';
 
 interface NotaInlineEditorProps {
@@ -28,8 +33,9 @@ export function NotaInlineEditor({
     setErro(null);
 
     const avaliacaoLimpa = avaliacao.trim();
-    if (!avaliacaoLimpa) {
-      setErro('Informe o nome da avaliação.');
+    const erroDesc = validarDescricaoAvaliacao(avaliacaoLimpa);
+    if (erroDesc) {
+      setErro(erroDesc);
       return;
     }
 
@@ -84,9 +90,10 @@ export function NotaInlineEditor({
           placeholder="0,0"
           value={valorTexto}
           onChange={(e) => {
-            setValorTexto(e.target.value);
+            setValorTexto(sanitizarEntradaNota(e.target.value, valorTexto));
             if (erro) setErro(null);
           }}
+          maxLength={5}
           disabled={salvando}
           autoFocus={modo === 'editar'}
         />
