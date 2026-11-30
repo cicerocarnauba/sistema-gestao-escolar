@@ -30,6 +30,8 @@ export function removerToken(): void {
   localStorage.removeItem(TOKEN_STORAGE_KEY);
 }
 
+export const SESSAO_EXPIRADA_EVENT = 'sge:sessao-expirada';
+
 export async function requisicaoApi<T>(
   caminho: string,
   opcoes: RequestInit = {},
@@ -52,6 +54,10 @@ export async function requisicaoApi<T>(
   const dados = await resposta.json().catch(() => ({}));
 
   if (!resposta.ok) {
+    if (resposta.status === 401 && token && caminho !== '/auth/login') {
+      removerToken();
+      window.dispatchEvent(new Event(SESSAO_EXPIRADA_EVENT));
+    }
     throw new ApiError(
       resposta.status,
       dados.erro || 'HTTP_ERROR',

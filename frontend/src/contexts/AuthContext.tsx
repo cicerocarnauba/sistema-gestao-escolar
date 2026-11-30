@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { PerfilUsuario, UsuarioAutenticado } from '../types';
-import { removerToken, salvarToken } from '../services/api';
+import { removerToken, salvarToken, SESSAO_EXPIRADA_EVENT } from '../services/api';
 
 const USER_STORAGE_KEY = 'sge_usuario';
 
@@ -35,6 +35,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return null;
     }
   });
+
+  useEffect(() => {
+    function handleSessaoExpirada() {
+      removerToken();
+      localStorage.removeItem(USER_STORAGE_KEY);
+      setUsuario(null);
+    }
+    window.addEventListener(SESSAO_EXPIRADA_EVENT, handleSessaoExpirada);
+    return () => window.removeEventListener(SESSAO_EXPIRADA_EVENT, handleSessaoExpirada);
+  }, []);
 
   const valor = useMemo<AuthContextValue>(
     () => ({
