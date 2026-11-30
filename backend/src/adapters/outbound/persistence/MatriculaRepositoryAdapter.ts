@@ -8,7 +8,7 @@ interface MatriculaRow {
   aluno_id: string;
   turma_id: string;
   ativa: number;
-  criada_em: string;
+  criada_em?: string;
 }
 
 const MENSAGEM_CONFLITO_RN03 =
@@ -19,8 +19,8 @@ function mapearMatricula(row: MatriculaRow): Matricula {
     id: row.id,
     alunoId: row.aluno_id,
     turmaId: row.turma_id,
-    ativa: row.ativa === 1,
-    criadaEm: row.criada_em,
+    ativa: Boolean(row.ativa),
+    criadaEm: row.criada_em ?? new Date(),
   });
 }
 
@@ -109,8 +109,8 @@ export class MatriculaRepositoryAdapter implements MatriculaRepoPort {
       const { rows } = await this.db.pgPool.query<MatriculaRow>(
         `SELECT id, aluno_id, turma_id, ativa, criada_em
          FROM matriculas
-         WHERE turma_id = $1
-         ORDER BY criada_em DESC`,
+         WHERE turma_id = $1 AND ativa = 1
+         ORDER BY criada_em ASC`,
         [turmaId],
       );
       return rows.map(mapearMatricula);
@@ -121,8 +121,8 @@ export class MatriculaRepositoryAdapter implements MatriculaRepoPort {
         .prepare(
           `SELECT id, aluno_id, turma_id, ativa, criada_em
            FROM matriculas
-           WHERE turma_id = ?
-           ORDER BY criada_em DESC`,
+           WHERE turma_id = ? AND ativa = 1
+           ORDER BY criada_em ASC`,
         )
         .all(turmaId) as MatriculaRow[];
       return rows.map(mapearMatricula);
@@ -136,8 +136,8 @@ export class MatriculaRepositoryAdapter implements MatriculaRepoPort {
       const { rows } = await this.db.pgPool.query<MatriculaRow>(
         `SELECT id, aluno_id, turma_id, ativa, criada_em
          FROM matriculas
-         WHERE aluno_id = $1
-         ORDER BY criada_em DESC`,
+         WHERE aluno_id = $1 AND ativa = 1
+         ORDER BY criada_em ASC`,
         [alunoId],
       );
       return rows.map(mapearMatricula);
@@ -148,8 +148,8 @@ export class MatriculaRepositoryAdapter implements MatriculaRepoPort {
         .prepare(
           `SELECT id, aluno_id, turma_id, ativa, criada_em
            FROM matriculas
-           WHERE aluno_id = ?
-           ORDER BY criada_em DESC`,
+           WHERE aluno_id = ? AND ativa = 1
+           ORDER BY criada_em ASC`,
         )
         .all(alunoId) as MatriculaRow[];
       return rows.map(mapearMatricula);

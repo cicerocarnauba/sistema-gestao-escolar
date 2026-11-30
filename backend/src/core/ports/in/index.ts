@@ -118,6 +118,28 @@ export interface ListarMatriculasPort {
   executar(): Promise<MatriculaDetalhadaOutput[]>;
 }
 
+// RF07 - Listar Turmas Vinculadas ao Professor e Alunos Vinculados a uma Turma
+export interface AlunoTurmaOutput {
+  id: string;
+  nome: string;
+  email: string;
+  matricula: string;
+}
+
+export interface TurmaProfessorOutput {
+  id: string;
+  codigo: string;
+  disciplina: string;
+  periodoLetivo: string;
+  professorId: string;
+  professorNome?: string;
+  alunos: AlunoTurmaOutput[];
+}
+
+export interface ListarTurmasProfessorPort {
+  executar(professorId: string): Promise<TurmaProfessorOutput[]>;
+}
+
 // RF08 — Lançar e Editar Notas
 export interface LancarNotaInput {
   notaId?: string;

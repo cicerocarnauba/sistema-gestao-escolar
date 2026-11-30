@@ -38,3 +38,4 @@ export interface TurmaResumo {
   professorId: string;
   professorNome?: string;
 }
+
