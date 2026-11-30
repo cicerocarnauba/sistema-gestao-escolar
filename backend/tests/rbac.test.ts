@@ -196,6 +196,9 @@ function criarRepositoriosEmMemoria() {
     async listarPorAlunoETurma(alunoId, turmaId) {
       return notas.filter((n) => n.alunoId === alunoId && n.turmaId === turmaId);
     },
+    async listarPorAluno(alunoId) {
+      return notas.filter((n) => n.alunoId === alunoId);
+    },
     async listarPorTurma(turmaId) {
       return notas.filter((n) => n.turmaId === turmaId);
     },
@@ -335,6 +338,7 @@ test('Casos de uso de professor e aluno impoem RBAC e isolamento por dono no dom
     turmaRepo,
     matriculaRepo,
     usuarioRepo,
+    notaRepo,
   );
   const lancarNota = new LancarNotaUseCase(notaRepo, turmaRepo, matriculaRepo);
   const consultarBoletim = new ConsultarBoletimUseCase(turmaRepo, notaRepo);

@@ -1,6 +1,5 @@
 import { TurmaRepoPort } from '../../../core/ports/out';
 import { Turma } from '../../../core/domain/entities/Turma';
-import { Matricula } from '../../../core/domain/entities/Matricula';
 import { DatabaseClient } from './database';
 
 interface TurmaRow {
@@ -9,14 +8,6 @@ interface TurmaRow {
   disciplina: string;
   periodo_letivo: string;
   professor_id: string;
-}
-
-interface MatriculaRow {
-  id: string;
-  aluno_id: string;
-  turma_id: string;
-  ativa: number;
-  criada_em?: string;
 }
 
 export class TurmaRepositoryAdapter implements TurmaRepoPort {
@@ -29,16 +20,6 @@ export class TurmaRepositoryAdapter implements TurmaRepoPort {
       disciplina: row.disciplina,
       periodoLetivo: row.periodo_letivo,
       professorId: row.professor_id,
-    });
-  }
-
-  private mapMatriculaRowToEntity(row: MatriculaRow): Matricula {
-    return new Matricula({
-      id: row.id,
-      alunoId: row.aluno_id,
-      turmaId: row.turma_id,
-      ativa: Boolean(row.ativa),
-      criadaEm: row.criada_em ? new Date(row.criada_em) : new Date(),
     });
   }
 
@@ -209,55 +190,5 @@ export class TurmaRepositoryAdapter implements TurmaRepoPort {
     }
 
     return [];
-  }
-
-  async salvarMatricula(matricula: Matricula): Promise<void> {
-    const ativaInt = matricula.ativa ? 1 : 0;
-    const criadaEmIso = matricula.criadaEm.toISOString();
-
-    if (this.db.driver === 'postgres' && this.db.pgPool) {
-      await this.db.pgPool.query(
-        `INSERT INTO matriculas (id, aluno_id, turma_id, ativa, criada_em)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [matricula.id, matricula.alunoId, matricula.turmaId, ativaInt, criadaEmIso],
-      );
-      return;
-    }
-
-    if (this.db.sqlite) {
-      this.db.sqlite
-        .prepare(
-          `INSERT INTO matriculas (id, aluno_id, turma_id, ativa, criada_em)
-           VALUES (?, ?, ?, ?, ?)`,
-        )
-        .run(matricula.id, matricula.alunoId, matricula.turmaId, ativaInt, criadaEmIso);
-    }
-  }
-
-  async buscarMatriculaAtiva(alunoId: string, turmaId: string): Promise<Matricula | null> {
-    if (this.db.driver === 'postgres' && this.db.pgPool) {
-      const { rows } = await this.db.pgPool.query<MatriculaRow>(
-        `SELECT id, aluno_id, turma_id, ativa, criada_em
-         FROM matriculas
-         WHERE aluno_id = $1 AND turma_id = $2 AND ativa = 1
-         LIMIT 1`,
-        [alunoId, turmaId],
-      );
-      return rows[0] ? this.mapMatriculaRowToEntity(rows[0]) : null;
-    }
-
-    if (this.db.sqlite) {
-      const row = this.db.sqlite
-        .prepare(
-          `SELECT id, aluno_id, turma_id, ativa, criada_em
-           FROM matriculas
-           WHERE aluno_id = ? AND turma_id = ? AND ativa = 1
-           LIMIT 1`,
-        )
-        .get(alunoId, turmaId) as MatriculaRow | undefined;
-      return row ? this.mapMatriculaRowToEntity(row) : null;
-    }
-
-    return null;
   }
 }

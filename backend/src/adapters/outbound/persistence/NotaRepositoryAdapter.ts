@@ -119,6 +119,33 @@ export class NotaRepositoryAdapter implements NotaRepoPort {
     return [];
   }
 
+  async listarPorAluno(alunoId: string): Promise<Nota[]> {
+    if (this.db.driver === 'postgres' && this.db.pgPool) {
+      const { rows } = await this.db.pgPool.query<NotaRow>(
+        `SELECT id, aluno_id, turma_id, avaliacao, valor
+         FROM notas
+         WHERE aluno_id = $1
+         ORDER BY avaliacao ASC`,
+        [alunoId],
+      );
+      return rows.map((row) => this.mapRowToEntity(row));
+    }
+
+    if (this.db.sqlite) {
+      const rows = this.db.sqlite
+        .prepare(
+          `SELECT id, aluno_id, turma_id, avaliacao, valor
+           FROM notas
+           WHERE aluno_id = ?
+           ORDER BY avaliacao ASC`,
+        )
+        .all(alunoId) as NotaRow[];
+      return rows.map((row) => this.mapRowToEntity(row));
+    }
+
+    return [];
+  }
+
   async listarPorTurma(turmaId: string): Promise<Nota[]> {
     if (this.db.driver === 'postgres' && this.db.pgPool) {
       const { rows } = await this.db.pgPool.query<NotaRow>(

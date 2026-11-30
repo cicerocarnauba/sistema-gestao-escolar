@@ -1,6 +1,9 @@
-import { CriarTurmaPayload, TurmaResumo } from '../types';
+import { CriarTurmaPayload, TurmaProfessor, TurmaResumo } from '../types';
 import { requisicaoApi } from './api';
 
+/**
+ * Cliente do AcademicoController (C3).
+ */
 export function criarTurma(payload: CriarTurmaPayload): Promise<TurmaResumo> {
   return requisicaoApi<TurmaResumo>('/turmas', {
     method: 'POST',
@@ -14,5 +17,14 @@ export function listarTurmas(): Promise<TurmaResumo[]> {
   });
 }
 
-export { listarUsuarios } from './usuarioService';
+/**
+ * RF07 — turmas vinculadas ao professor autenticado, com alunos matriculados e notas.
+ * Endpoint: GET /professores/me/turmas
+ */
+export function listarTurmasProfessor(): Promise<TurmaProfessor[]> {
+  return requisicaoApi<TurmaProfessor[]>('/professores/me/turmas', {
+    method: 'GET',
+  });
+}
 
+export { listarUsuarios } from './usuarioService';

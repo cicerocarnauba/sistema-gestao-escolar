@@ -17,6 +17,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Endpoint previsto nos diagramas, mas ainda sem caso de uso no backend (501). */
+export function ehNaoImplementado(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 501 || err.codigo === 'NOT_IMPLEMENTED');
+}
+
 export function ehPerfilValido(perfil: unknown): perfil is PerfilUsuario {
   return typeof perfil === 'string' && PERFIS_USUARIO.includes(perfil as PerfilUsuario);
 }
@@ -104,7 +109,6 @@ export async function requisicaoApi<T>(
       limparSessaoArmazenada();
       window.dispatchEvent(new CustomEvent(EVENTO_NAO_AUTORIZADO));
     }
-
     throw new ApiError(
       resposta.status,
       dados.erro || 'HTTP_ERROR',

@@ -13,18 +13,19 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
 
                 # Faixa 1: Driving Side (Adaptadores de Entrada REST)
                 authController = component "AuthController" "POST /auth/login e middleware RBAC/JWT para autenticação e autorização por perfil (RF01, RF02)." "Express / Driving Adapter"
-                academicoController = component "AcademicoController" "POST/GET /usuarios, POST/GET /turmas e POST /matriculas para gestão acadêmica (RF03 a RF07, RF09)." "Express / Driving Adapter"
+                academicoController = component "AcademicoController" "POST/GET /usuarios, POST/GET /turmas, GET /professores/me/turmas e POST/GET /matriculas para gestão acadêmica (RF03 a RF07, RF09)." "Express / Driving Adapter"
                 avaliacaoController = component "AvaliacaoController" "POST/PUT /notas e GET /boletim para lançamento de notas e consulta de boletim (RF08, RF10)." "Express / Driving Adapter"
 
                 # Faixas 2 e 3: Núcleo Hexagonal (Casos de Uso, Domínio e Portas)
                 group "Núcleo Hexagonal (Casos de Uso, Domínio e Portas)" {
                     securityComponent = component "Security & Auth Core" "Portas AutenticarUsuarioPort e ValidarTokenPort; valida credenciais, token e perfil de acesso com a entidade Usuario." "Input Ports / Use Cases" "Core"
-                    academicoCore = component "Gestão Acadêmica Core" "Portas CadastrarUsuarioPort, ListarUsuariosPort, CriarTurmaPort, ConsultarTurmasPort e MatricularAlunoPort; entidades Usuario, Aluno, Professor, Turma e Matricula (RN03)." "Input Ports / Domain" "Core"
+                    academicoCore = component "Gestão Acadêmica Core" "Portas CadastrarUsuarioPort, ListarUsuariosPort, CriarTurmaPort, ConsultarTurmasPort, ListarTurmasProfessorPort, MatricularAlunoPort e ListarMatriculasPort; entidades Usuario, Turma e Matricula (RN03)." "Input Ports / Domain" "Core"
                     avaliacaoCore = component "Avaliação e Notas Core" "Portas LancarNotaPort e ConsultarBoletimPort; entidades Nota e Boletim e regras RN01, RN02, RN04 e RN05." "Input Ports / Domain" "Core"
 
                     authServicePort = component "AuthServicePort" "Contrato para hash de senha (bcrypt) e emissão/validação de token JWT." "Output Port (Interface)" "Core"
                     usuarioRepoPort = component "UsuarioRepoPort" "Contrato de busca e persistência de Usuario, Aluno e Professor." "Output Port (Interface)" "Core"
-                    turmaRepoPort = component "TurmaRepoPort" "Contrato de busca e persistência de Turma e Matricula." "Output Port (Interface)" "Core"
+                    turmaRepoPort = component "TurmaRepoPort" "Contrato de busca e persistência de Turma." "Output Port (Interface)" "Core"
+                    matriculaRepoPort = component "MatriculaRepoPort" "Contrato de busca e persistência de Matricula." "Output Port (Interface)" "Core"
                     notaRepoPort = component "NotaRepoPort" "Contrato de busca e persistência de Nota." "Output Port (Interface)" "Core"
                 }
 
@@ -32,6 +33,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
                 authAdapter = component "JwtBcryptAuthAdapter" "Implementa AuthServicePort com jsonwebtoken (JWT) e bcryptjs." "Driven Adapter / Security"
                 usuarioRepository = component "UsuarioRepositoryAdapter" "Implementa UsuarioRepoPort com persistência relacional SQL." "Driven Adapter / SQL"
                 turmaRepository = component "TurmaRepositoryAdapter" "Implementa TurmaRepoPort com persistência relacional SQL." "Driven Adapter / SQL"
+                matriculaRepository = component "MatriculaRepositoryAdapter" "Implementa MatriculaRepoPort com persistência relacional SQL." "Driven Adapter / SQL"
                 notaRepository = component "NotaRepositoryAdapter" "Implementa NotaRepoPort com persistência relacional SQL." "Driven Adapter / SQL"
             }
 
@@ -60,19 +62,24 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         securityComponent -> usuarioRepoPort "Busca usuário"
         academicoCore -> authServicePort "Hash senha"
         academicoCore -> usuarioRepoPort "Usuários"
-        academicoCore -> turmaRepoPort "Turmas e matrículas"
-        avaliacaoCore -> turmaRepoPort "Titular e matrícula"
+        academicoCore -> turmaRepoPort "Turmas"
+        academicoCore -> matriculaRepoPort "Matrículas"
+        academicoCore -> notaRepoPort "Notas das turmas (RF07)"
+        avaliacaoCore -> turmaRepoPort "Professor titular"
+        avaliacaoCore -> matriculaRepoPort "Matrícula ativa"
         avaliacaoCore -> notaRepoPort "Notas e boletim"
 
         # Output Ports -> Driven Adapters (em runtime, via Inversão de Dependência)
         authServicePort -> authAdapter "Implementado por (DIP)"
         usuarioRepoPort -> usuarioRepository "Implementado por (DIP)"
         turmaRepoPort -> turmaRepository "Implementado por (DIP)"
+        matriculaRepoPort -> matriculaRepository "Implementado por (DIP)"
         notaRepoPort -> notaRepository "Implementado por (DIP)"
 
         # Driven Adapters -> Banco de Dados
         usuarioRepository -> database "Lê e grava usuários" "SQL / TCP"
-        turmaRepository -> database "Lê e grava turmas e matrículas" "SQL / TCP"
+        turmaRepository -> database "Lê e grava turmas" "SQL / TCP"
+        matriculaRepository -> database "Lê e grava matrículas" "SQL / TCP"
         notaRepository -> database "Lê e grava notas" "SQL / TCP"
     }
 

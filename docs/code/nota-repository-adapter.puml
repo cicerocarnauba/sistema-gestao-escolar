@@ -23,8 +23,8 @@ package "NotaRepositoryAdapter" as pkg_nota_repository_adapter {
         + salvar(nota: Nota) : Promise<void>
         + atualizar(nota: Nota) : Promise<void>
         + buscarPorId(id: string) : Promise<Nota | null>
-        + buscarPorMatricula(matriculaId: string) : Promise<Nota | null>
         + listarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Nota[]>
+        + listarPorTurma(turmaId: string) : Promise<Nota[]>
     }
 
     class NotaRepositoryAdapter implements NotaRepoPort {
@@ -32,19 +32,22 @@ package "NotaRepositoryAdapter" as pkg_nota_repository_adapter {
         + salvar(nota: Nota) : Promise<void>
         + atualizar(nota: Nota) : Promise<void>
         + buscarPorId(id: string) : Promise<Nota | null>
-        + buscarPorMatricula(matriculaId: string) : Promise<Nota | null>
         + listarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Nota[]>
+        + listarPorTurma(turmaId: string) : Promise<Nota[]>
         - mapRowToEntity(row: NotaRow) : Nota
     }
 
     interface DatabaseClient {
-        + query<T>(sql: string, params?: unknown[]) : Promise<T[]>
-        + execute(sql: string, params?: unknown[]) : Promise<void>
+        + driver : 'sqlite' | 'postgres'
+        + sqlite? : Database
+        + pgPool? : Pool
     }
 
     class NotaRow {
         ~ id : string
-        ~ matricula_id : string
+        ~ aluno_id : string
+        ~ turma_id : string
+        ~ avaliacao : string
         ~ valor : number
     }
 

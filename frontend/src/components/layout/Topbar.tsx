@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { PerfilUsuario } from '../../types';
 import { BrandMark } from '../ui/BrandMark';
 import { Button } from '../ui/Button';
+import { RoleBadge } from '../ui/RoleBadge';
 
 export interface ItemMenu {
   rotulo: string;
@@ -15,16 +16,9 @@ export const ITENS_MENU: ItemMenu[] = [
   { rotulo: 'Turmas', caminho: '/admin/turmas', perfis: ['ADMIN'] },
   { rotulo: 'Matrículas', caminho: '/admin/matriculas', perfis: ['ADMIN'] },
   { rotulo: 'Minhas Turmas', caminho: '/professor/turmas', perfis: ['PROFESSOR'] },
-  { rotulo: 'Lançar Notas', caminho: '/professor/notas', perfis: ['PROFESSOR'] },
   { rotulo: 'Minhas Turmas', caminho: '/aluno/turmas', perfis: ['ALUNO'] },
   { rotulo: 'Boletim', caminho: '/aluno/boletim', perfis: ['ALUNO'] },
 ];
-
-const ROTULO_PERFIL: Record<PerfilUsuario, string> = {
-  ADMIN: 'Administrador',
-  PROFESSOR: 'Professor',
-  ALUNO: 'Aluno',
-};
 
 export function obterItensMenuPorPerfil(perfil?: PerfilUsuario | null): ItemMenu[] {
   if (!perfil) {
@@ -72,10 +66,18 @@ export function Topbar() {
 
         {usuario && (
           <div className="topbar-user">
-            <div className="user-identity">
-              <span className="user-name">{usuario.nome}</span>
-              <span className="user-role-badge">{ROTULO_PERFIL[usuario.perfil]}</span>
-            </div>
+            <NavLink
+              to="/perfil"
+              className={({ isActive }) =>
+                isActive
+                  ? 'nav-link nav-link-active topbar-profile-link'
+                  : 'nav-link topbar-profile-link'
+              }
+              title="Ver meu perfil"
+            >
+              <span>{usuario.nome}</span>
+              <RoleBadge perfil={usuario.perfil} />
+            </NavLink>
             <Button
               type="button"
               variant="ghost"

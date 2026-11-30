@@ -127,7 +127,7 @@ test('rotaInicialPorPerfil e obterItensMenuPorPerfil respeitam cada perfil', () 
   );
   assert.deepEqual(
     obterItensMenuPorPerfil('PROFESSOR').map((i) => i.caminho),
-    ['/professor/turmas', '/professor/notas'],
+    ['/professor/turmas'],
   );
   assert.deepEqual(
     obterItensMenuPorPerfil('ALUNO').map((i) => i.caminho),
@@ -205,8 +205,8 @@ test('ProtectedRoute e AppLayout permitem rota autorizada e bloqueiam perfil sem
 
   const htmlPermitido = renderizarRota('/professor/turmas');
   assert.match(htmlPermitido, /PAGINA_PROFESSOR_TURMAS/);
-  assert.match(htmlPermitido, /Lançar Notas/);
-  assert.match(htmlPermitido, /Professor/);
+  assert.match(htmlPermitido, /Minhas Turmas/);
+  assert.match(htmlPermitido, /PROFESSOR/i);
   assert.doesNotMatch(htmlPermitido, /Matrículas/);
 
   const htmlBloqueado = renderizarRota('/admin/turmas');
@@ -223,6 +223,6 @@ test('ProtectedRoute e AppLayout permitem rota autorizada e bloqueiam perfil sem
   storage.clear();
   const htmlSemSessao = renderizarRota('/professor/turmas');
   assert.doesNotMatch(htmlSemSessao, /PAGINA_PROFESSOR_TURMAS/);
-  assert.doesNotMatch(htmlSemSessao, /Lançar Notas/);
+  assert.doesNotMatch(htmlSemSessao, /Minhas Turmas/);
   assert.match(renderizarRota('/login'), /PAGINA_LOGIN/);
 });

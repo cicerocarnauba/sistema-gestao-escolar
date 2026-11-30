@@ -29,7 +29,6 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const db = new DatabaseClient();
   await db.initSchema();
 
-  // Adaptadores de Saída (Driven Adapters)
   const authService = new JwtBcryptAuthAdapter();
   const usuarioRepo = new UsuarioRepositoryAdapter(db);
   const turmaRepo = new TurmaRepositoryAdapter(db);
@@ -48,6 +47,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
     turmaRepo,
     matriculaRepo,
     usuarioRepo,
+    notaRepo,
   );
   const matricularAluno = new MatricularAlunoUseCase(usuarioRepo, turmaRepo, matriculaRepo);
   const listarMatriculas = new ListarMatriculasUseCase(matriculaRepo, turmaRepo, usuarioRepo);
@@ -55,7 +55,10 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const consultarBoletim = new ConsultarBoletimUseCase(turmaRepo, notaRepo);
 
   const app = express();
-  app.use(cors());
+  const corsOrigin = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+    : true;
+  app.use(cors({ origin: corsOrigin }));
   app.use(express.json());
 
   app.get('/health', (_req, res) => {

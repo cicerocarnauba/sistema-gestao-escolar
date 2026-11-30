@@ -273,3 +273,113 @@ body {
   padding: 2px 6px;
   border-radius: 4px;
 }
+
+/* Tag de perfil (badge-role) */
+.badge-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--cobalt-tint);
+  color: var(--cobalt-primary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.nav-link-active .badge-role {
+  background: var(--canvas-white);
+}
+
+.perfil-dl-hint {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+/* Utilitários compartilhados */
+
+
+.mono-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.input-error {
+  border-color: var(--status-failed) !important;
+}
+
+.input-error:focus {
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14) !important;
+}
+
+.field-error-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--status-failed);
+}
+
+/* Status Badges (RN05) */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.status-approved {
+  background: var(--status-approved-bg);
+  color: var(--status-approved);
+}
+
+.status-failed {
+  background: var(--status-failed-bg);
+  color: var(--status-failed);
+}
+
+.status-progress {
+  background: var(--status-progress-bg);
+  color: var(--status-progress);
+}
+
+/* Estados vazios e carregamento */
+.empty-state {
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--surface-mist);
+  border-radius: 8px;
+}
+
+.empty-state-icon {
+  font-size: 32px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.empty-state-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.empty-state-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.loading-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 0;
+}
+
+.loading-row {
+  height: 48px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+}
