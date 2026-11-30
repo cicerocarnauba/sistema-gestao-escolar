@@ -1,6 +1,5 @@
 import { UsuarioRepoPort } from '../../../core/ports/out';
 import { PerfilUsuario, Usuario } from '../../../core/domain/entities/Usuario';
-import { DomainError } from '../../../core/domain/errors/DomainError';
 import { DatabaseClient } from './database';
 
 interface UsuarioRow {

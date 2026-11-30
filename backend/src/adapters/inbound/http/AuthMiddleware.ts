@@ -41,7 +41,7 @@ export class AuthMiddleware {
         return;
       }
       if (!perfisPermitidos.includes(req.usuario.perfil)) {
-        next(new DomainError('Acesso negado para o perfil atual (RF02).', 'FORBIDDEN'));
+        next(new DomainError('Acesso negado para o perfil atual.', 'FORBIDDEN'));
         return;
       }
       next();
