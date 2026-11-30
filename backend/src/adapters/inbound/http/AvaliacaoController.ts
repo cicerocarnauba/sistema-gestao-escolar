@@ -1,10 +1,10 @@
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Request, Response } from "express";
 import {
   ConsultarBoletimPort,
   LancarNotaInput,
   LancarNotaPort,
-} from '../../../core/ports/in';
-import { DomainError } from '../../../core/domain/errors/DomainError';
+} from "../../../core/ports/in";
+import { DomainError } from "../../../core/domain/errors/DomainError";
 
 /**
  * Adaptador de Entrada REST (Driving Adapter) para Avaliação e Notas:
@@ -17,27 +17,31 @@ export class AvaliacaoController {
   ) {}
 
   private extrairValorNota(raw: unknown): number {
-    if (typeof raw === 'number') return raw;
-    if (typeof raw === 'string' && raw.trim() !== '') {
-      return Number(raw.replace(',', '.'));
+    if (typeof raw === "number") return raw;
+    if (typeof raw === "string" && raw.trim() !== "") {
+      return Number(raw.replace(",", "."));
     }
     return Number.NaN;
   }
 
-  public postNota = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  public postNota = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const body = req.body as Partial<LancarNotaInput> | undefined;
-      if (!body || typeof body !== 'object') {
+      if (!body || typeof body !== "object") {
         throw new DomainError(
-          'Informe turmaId, alunoId, avaliacao e valor para lançar a nota.',
-          'VALIDATION_ERROR',
+          "Informe turmaId, alunoId, avaliacao e valor para lançar a nota.",
+          "VALIDATION_ERROR",
         );
       }
 
       const resultado = await this.lancarNota.executar({
-        turmaId: typeof body.turmaId === 'string' ? body.turmaId : '',
-        alunoId: typeof body.alunoId === 'string' ? body.alunoId : '',
-        avaliacao: typeof body.avaliacao === 'string' ? body.avaliacao : '',
+        turmaId: typeof body.turmaId === "string" ? body.turmaId : "",
+        alunoId: typeof body.alunoId === "string" ? body.alunoId : "",
+        avaliacao: typeof body.avaliacao === "string" ? body.avaliacao : "",
         valor: this.extrairValorNota(body.valor),
         professorAutenticadoId: req.usuario!.sub,
       });
@@ -48,21 +52,25 @@ export class AvaliacaoController {
     }
   };
 
-  public putNota = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  public putNota = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const body = req.body as Partial<LancarNotaInput> | undefined;
-      if (!body || typeof body !== 'object') {
+      if (!body || typeof body !== "object") {
         throw new DomainError(
-          'Informe turmaId, alunoId, avaliacao e valor para atualizar a nota.',
-          'VALIDATION_ERROR',
+          "Informe turmaId, alunoId, avaliacao e valor para atualizar a nota.",
+          "VALIDATION_ERROR",
         );
       }
 
       const resultado = await this.lancarNota.executar({
         notaId: req.params.id,
-        turmaId: typeof body.turmaId === 'string' ? body.turmaId : '',
-        alunoId: typeof body.alunoId === 'string' ? body.alunoId : '',
-        avaliacao: typeof body.avaliacao === 'string' ? body.avaliacao : '',
+        turmaId: typeof body.turmaId === "string" ? body.turmaId : "",
+        alunoId: typeof body.alunoId === "string" ? body.alunoId : "",
+        avaliacao: typeof body.avaliacao === "string" ? body.avaliacao : "",
         valor: this.extrairValorNota(body.valor),
         professorAutenticadoId: req.usuario!.sub,
       });
@@ -73,7 +81,11 @@ export class AvaliacaoController {
     }
   };
 
-  public getBoletim = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  public getBoletim = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const resultado = await this.consultarBoletim.executar(req.usuario!.sub);
       res.status(200).json(resultado);
@@ -82,4 +94,3 @@ export class AvaliacaoController {
     }
   };
 }
-
