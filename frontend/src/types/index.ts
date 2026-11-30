@@ -85,7 +85,7 @@ export interface NotaBoletim {
 
 export interface TurmaProfessor extends TurmaResumo {
   alunos?: AlunoMatriculado[];
-  notas?: Nota[];
+  notas: Nota[];
 }
 
 export interface LancarNotaPayload {

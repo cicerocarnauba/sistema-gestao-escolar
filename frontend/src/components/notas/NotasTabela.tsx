@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlunoMatriculado, Nota } from '../../types';
-import { calcularResumoBoletim, formatarNota } from '../../utils/notas';
+import { calcularResumoBoletim, formatarMedia, formatarNota } from '../../utils/notas';
 import { MaterialIcon } from '../ui/MaterialIcon';
 import { NotaInlineEditor } from './NotaInlineEditor';
 import { EmptyState } from '../ui/EmptyState';
@@ -86,7 +86,7 @@ export function NotasTabela({
                           key={nota.id}
                           modo="editar"
                           avaliacaoInicial={nota.avaliacao}
-                          valorInicial={formatarNota(nota.valor, 1)}
+                          valorInicial={formatarNota(nota.valor, 2)}
                           salvando={salvando}
                           onSalvar={async ({ avaliacao, valor }) => {
                             const ok = await onEditarNota(nota, avaliacao, valor);
@@ -98,7 +98,7 @@ export function NotasTabela({
                         <div key={nota.id} className="nota-chip">
                           <span className="nota-chip-label">{nota.avaliacao}</span>
                           <span className="nota-chip-valor mono-value">
-                            {formatarNota(nota.valor, 1)}
+                            {formatarNota(nota.valor, 2)}
                           </span>
                           {habilitadoParaAluno && (
                             <button
@@ -154,7 +154,7 @@ export function NotasTabela({
                 </td>
 
                 <td className="col-media mono-value">
-                  {media !== null ? formatarNota(media, 2) : '—'}
+                  {media !== null ? formatarMedia(media) : '—'}
                 </td>
 
                 <td className="col-situacao">

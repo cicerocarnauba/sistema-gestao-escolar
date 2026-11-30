@@ -5,6 +5,7 @@ import { MaterialIcon } from '../../components/ui/MaterialIcon';
 import { useAuth } from '../../contexts/AuthContext';
 import { consultarBoletim } from '../../services/boletimService';
 import { ItemBoletim, SituacaoAcademica } from '../../types';
+import { formatarMedia, formatarNota } from '../../utils/notas';
 
 const CONFIG_SITUACAO: Record<
   SituacaoAcademica,
@@ -26,13 +27,6 @@ const CONFIG_SITUACAO: Record<
     icone: 'schedule',
   },
 };
-
-function formatarNota(valor: number): string {
-  return valor.toLocaleString('pt-BR', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 2,
-  });
-}
 
 export function BoletimPage() {
   const { usuario } = useAuth();
@@ -270,7 +264,7 @@ export function BoletimPage() {
                           <span className="boletim-no-grades">—</span>
                         ) : (
                           <span className={`boletim-media ${classeMedia}`}>
-                            {formatarNota(item.media)}
+                            {formatarMedia(item.media)}
                           </span>
                         )}
                       </td>

@@ -1,7 +1,6 @@
 import { FormEvent, KeyboardEvent, useState } from 'react';
 import {
   normalizarValorNota,
-  sanitizarEntradaNota,
   validarDescricaoAvaliacao,
   validarValorNota,
 } from '../../utils/notas';
@@ -48,7 +47,7 @@ export function NotaInlineEditor({
 
     await onSalvar({
       avaliacao: avaliacaoLimpa,
-      valor: Number(valorNumero.toFixed(2)),
+      valor: valorNumero,
     });
   }
 
@@ -90,10 +89,9 @@ export function NotaInlineEditor({
           placeholder="0,0"
           value={valorTexto}
           onChange={(e) => {
-            setValorTexto(sanitizarEntradaNota(e.target.value, valorTexto));
+            setValorTexto(e.target.value);
             if (erro) setErro(null);
           }}
-          maxLength={5}
           disabled={salvando}
           autoFocus={modo === 'editar'}
         />

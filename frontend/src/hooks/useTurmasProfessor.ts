@@ -44,7 +44,7 @@ export function useTurmasProfessor() {
         if (cancelado) return;
         setTurmas(lista);
         const mapa: Record<string, Nota[]> = {};
-        for (const turma of lista) mapa[turma.id] = turma.notas ?? [];
+        for (const turma of lista) mapa[turma.id] = turma.notas;
         setNotasPorTurma(mapa);
       })
       .catch((err) => {

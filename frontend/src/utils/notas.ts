@@ -1,40 +1,14 @@
 import { Nota, ResumoBoletimAluno } from '../types';
 
-/**
- * Impede a digitação de caracteres inválidos ou valores acima de 10,0.
- * Aceita apenas números de 0 a 10 com até 2 casas decimais (vírgula ou ponto).
- */
-export function sanitizarEntradaNota(novoTexto: string, valorAtual: string): string {
-  const limpo = novoTexto.replace(/[^0-9.,]/g, '');
-  if (limpo === '') return '';
-  if (!/^\d{0,2}([.,]\d{0,2})?$/.test(limpo)) {
-    return valorAtual;
-  }
-
-  const numerico = Number(limpo.replace(',', '.'));
-  if (!Number.isNaN(numerico) && numerico > 10) {
-    return valorAtual;
-  }
-
-  return limpo;
-}
-
-/** Valida que a descrição da avaliação contém letras (ex.: AV1, Trabalho). */
+/** Exige uma descrição para a avaliação. */
 export function validarDescricaoAvaliacao(texto: string): string | null {
-  const limpo = texto.trim();
-  if (!limpo) {
-    return 'Informe o nome da avaliação.';
-  }
-  if (!/\p{L}/u.test(limpo)) {
-    return 'Use uma descrição com letras (ex.: AV1, Trabalho).';
-  }
-  return null;
+  return texto.trim() ? null : 'Informe o nome da avaliação.';
 }
 
 /** Converte texto digitado (aceita vírgula ou ponto) em número. */
 export function normalizarValorNota(texto: string): number {
   const limpo = texto.trim().replace(',', '.');
-  if (!limpo) return Number.NaN;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(limpo)) return Number.NaN;
   return Number(limpo);
 }
 
@@ -49,9 +23,18 @@ export function validarValorNota(valor: number): string | null {
   return null;
 }
 
-/** Formata no padrão pt-BR (ex.: 8,5). */
+/** Formata a nota sem perder a precisão que a API devolveu. */
 export function formatarNota(valor: number, casasDecimais = 1): string {
-  return valor.toFixed(casasDecimais).replace('.', ',');
+  const decimal = valor.toFixed(casasDecimais);
+  return (Number(decimal) === valor ? decimal : String(valor)).replace('.', ',');
+}
+
+export function formatarMedia(media: number): string {
+  const casasDecimais = media < 7 && Number(media.toFixed(2)) === 7 ? 20 : 2;
+  return media.toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: casasDecimais,
+  });
 }
 
 /** Média e situação: >= 7,0 aprovado; < 7,0 reprovado; sem notas em andamento. */
@@ -59,7 +42,20 @@ export function calcularResumoBoletim(notas: Nota[]): ResumoBoletimAluno {
   if (notas.length === 0) {
     return { media: null, situacao: 'EM_ANDAMENTO' };
   }
-  const soma = notas.reduce((acc, item) => acc + item.valor, 0);
-  const media = Number((soma / notas.length).toFixed(2));
-  return { media, situacao: media >= 7.0 ? 'APROVADO' : 'REPROVADO' };
+  const parcelas = notas.map(({ valor }) => {
+    const [mantissa, expoente = '0'] = String(valor).split('e');
+    const [inteiro, fracao = ''] = mantissa.split('.');
+    return { unidades: BigInt(inteiro + fracao), casas: fracao.length - Number(expoente) };
+  });
+  const casas = parcelas.reduce((maximo, parcela) => Math.max(maximo, parcela.casas), 0);
+  const soma = parcelas.reduce(
+    (total, parcela) => total + parcela.unidades * 10n ** BigInt(casas - parcela.casas),
+    0n,
+  );
+  const aprovado = soma >= BigInt(7 * notas.length) * 10n ** BigInt(casas);
+  const media = Number(`${soma}e-${casas}`) / notas.length;
+  return {
+    media: aprovado ? Math.max(media, 7) : Math.min(media, 6.999999999999999),
+    situacao: aprovado ? 'APROVADO' : 'REPROVADO',
+  };
 }

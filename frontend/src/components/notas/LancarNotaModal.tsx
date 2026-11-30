@@ -2,7 +2,6 @@ import { FormEvent, useState } from 'react';
 import { AlunoMatriculado } from '../../types';
 import {
   normalizarValorNota,
-  sanitizarEntradaNota,
   validarDescricaoAvaliacao,
   validarValorNota,
 } from '../../utils/notas';
@@ -66,7 +65,7 @@ export function LancarNotaModal({
     const sucesso = await onLancar({
       alunoId,
       avaliacao: avaliacaoLimpa,
-      valor: Number(valorNumero.toFixed(2)),
+      valor: valorNumero,
     });
     if (sucesso) onFechar();
   }
@@ -140,10 +139,9 @@ export function LancarNotaModal({
                 placeholder="8,5"
                 value={valorTexto}
                 onChange={(e) => {
-                  setValorTexto(sanitizarEntradaNota(e.target.value, valorTexto));
+                  setValorTexto(e.target.value);
                   setErroValor(null);
                 }}
-                maxLength={5}
                 disabled={salvando}
               />
               {erroValor && <span className="field-error-text">{erroValor}</span>}
