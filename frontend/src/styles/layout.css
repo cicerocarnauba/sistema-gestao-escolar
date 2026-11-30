@@ -177,6 +177,66 @@
   gap: 12px;
 }
 
+.usuarios-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line-hairline);
+}
+
+.usuarios-abas button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usuarios-abas button:hover,
+.usuarios-abas button[aria-selected='true'] {
+  color: var(--cobalt-primary);
+}
+
+.usuarios-abas button[aria-selected='true'] {
+  border-bottom-color: var(--cobalt-primary);
+}
+
+.usuarios-abas button:focus-visible {
+  outline: 2px solid var(--cobalt-primary);
+  outline-offset: 1px;
+}
+
+.usuarios-ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.usuarios-ferramentas .form-field {
+  flex: 0 1 380px;
+  margin-bottom: 0;
+}
+
+@media (max-width: 540px) {
+  .usuarios-abas {
+    column-gap: 6px;
+  }
+
+  .modal-body .form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
 .field-hint {
   font-size: 0.78rem;
   color: var(--ink-muted);

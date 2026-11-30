@@ -1,176 +1,203 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { CadastroUsuarioModal } from '../../components/usuarios/CadastroUsuarioModal';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { Button } from '../../components/ui/Button';
-import { MaterialIcon } from '../../components/ui/MaterialIcon';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { LoadingRows } from '../../components/ui/LoadingRows';
+import { RoleBadge } from '../../components/ui/RoleBadge';
 import { TextField } from '../../components/ui/TextField';
 import { listarUsuarios } from '../../services/usuarioService';
 import { PerfilUsuario, UsuarioResumo } from '../../types';
+import { mapearMensagemErro } from '../../utils/erros';
 
-const CLASSE_BADGE_PERFIL: Record<PerfilUsuario, string> = {
-  ALUNO: 'badge-role badge-role-aluno',
-  PROFESSOR: 'badge-role badge-role-professor',
-  ADMIN: 'badge-role badge-role-admin',
-};
+const ABAS = [
+  { perfil: 'TODOS', rotulo: 'Todos', busca: 'usuários', vazio: 'Nenhum usuário cadastrado.' },
+  { perfil: 'ALUNO', rotulo: 'Alunos', busca: 'alunos', vazio: 'Nenhum aluno cadastrado.' },
+  { perfil: 'PROFESSOR', rotulo: 'Professores', busca: 'professores', vazio: 'Nenhum professor cadastrado.' },
+  { perfil: 'ADMIN', rotulo: 'Administradores', busca: 'administradores', vazio: 'Nenhum administrador cadastrado.' },
+] as const;
 
 export function UsuariosPage() {
   const [usuarios, setUsuarios] = useState<UsuarioResumo[]>([]);
-  const [filtroPerfil, setFiltroPerfil] = useState<'' | PerfilUsuario>('');
+  const [perfilAtivo, setPerfilAtivo] = useState<PerfilUsuario | 'TODOS'>('TODOS');
   const [busca, setBusca] = useState('');
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [exibirCadastro, setExibirCadastro] = useState(false);
+  const [sucessoCadastro, setSucessoCadastro] = useState<string | null>(null);
+  const ultimaConsulta = useRef(0);
+  const abaAtiva = ABAS.find(({ perfil }) => perfil === perfilAtivo) ?? ABAS[0];
 
   const carregarUsuarios = useCallback(async () => {
+    const consulta = ++ultimaConsulta.current;
     setCarregando(true);
     setErro(null);
     try {
-      const lista = await listarUsuarios(filtroPerfil || undefined);
-      setUsuarios(lista);
+      const lista = await listarUsuarios();
+      if (consulta === ultimaConsulta.current) setUsuarios(lista);
     } catch (err) {
-      setErro(
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível carregar a lista de usuários.',
-      );
+      if (consulta === ultimaConsulta.current) setErro(mapearMensagemErro(err));
     } finally {
-      setCarregando(false);
+      if (consulta === ultimaConsulta.current) setCarregando(false);
     }
-  }, [filtroPerfil]);
+  }, []);
 
   useEffect(() => {
     void carregarUsuarios();
+    return () => {
+      ultimaConsulta.current += 1;
+    };
   }, [carregarUsuarios]);
 
-  const usuariosFiltrados = useMemo(() => {
-    const termo = busca.trim().toLocaleLowerCase('pt-BR');
-    return usuarios.filter((usuario) => {
-      const correspondePerfil = !filtroPerfil || usuario.perfil === filtroPerfil;
-      const correspondeBusca =
-        !termo ||
-        usuario.nome.toLocaleLowerCase('pt-BR').includes(termo) ||
-        usuario.email.toLocaleLowerCase('pt-BR').includes(termo) ||
-        usuario.matricula.toLocaleLowerCase('pt-BR').includes(termo);
-      return correspondePerfil && correspondeBusca;
-    });
-  }, [busca, filtroPerfil, usuarios]);
+  function navegarAbas(event: KeyboardEvent<HTMLButtonElement>, indice: number) {
+    const alvos: Record<string, number> = {
+      ArrowLeft: (indice + ABAS.length - 1) % ABAS.length,
+      ArrowRight: (indice + 1) % ABAS.length,
+      Home: 0,
+      End: ABAS.length - 1,
+    };
+    const destino = alvos[event.key];
+    if (destino === undefined) return;
+
+    event.preventDefault();
+    setPerfilAtivo(ABAS[destino].perfil);
+    event.currentTarget.parentElement?.querySelectorAll('button')[destino]?.focus();
+  }
+
+  function confirmarCadastro(usuario: UsuarioResumo) {
+    setExibirCadastro(false);
+    setSucessoCadastro(`Usuário cadastrado com sucesso (${usuario.nome}).`);
+    setPerfilAtivo(usuario.perfil);
+    setBusca('');
+    void carregarUsuarios();
+  }
+
+  const termo = busca.trim().toLocaleLowerCase('pt-BR');
+  const usuariosFiltrados = usuarios.filter(
+    ({ perfil, nome, email, matricula }) =>
+      (perfilAtivo === 'TODOS' || perfil === perfilAtivo) &&
+      [nome, email, matricula].some((valor) => valor.toLocaleLowerCase('pt-BR').includes(termo)),
+  );
 
   return (
     <section>
-      <header className="page-header">
-        <h1>Usuários</h1>
-        <p>Listagem e consulta de alunos, professores e administradores cadastrados.</p>
+      <header className="page-header page-header-row">
+        <div>
+          <h1>Usuários</h1>
+          <p>Consulte os usuários do sistema e cadastre alunos e professores.</p>
+        </div>
+        <Button
+          type="button"
+          icon="person_add"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setSucessoCadastro(null);
+            setExibirCadastro(true);
+          }}
+        >
+          Novo usuário
+        </Button>
       </header>
 
+      {sucessoCadastro && <AlertBanner message={sucessoCadastro} variant="success" />}
+
       <div className="panel">
-        <div className="panel-header">
-          <div>
-            <h2 className="panel-title">
-              <MaterialIcon name="group" className="field-icon" />
-              <span>Usuários Cadastrados</span>
-            </h2>
-            <p className="panel-subtitle">
-              Filtre por perfil ou busque por nome, e-mail e matrícula.
-            </p>
-          </div>
-          <div className="panel-actions">
-            <span className="badge-count">
-              {usuariosFiltrados.length}{' '}
-              {usuariosFiltrados.length === 1 ? 'usuário' : 'usuários'}
-            </span>
-            <Button
+        <div className="usuarios-abas" role="tablist" aria-label="Perfis de usuário">
+          {ABAS.map(({ perfil, rotulo }, indice) => (
+            <button
               type="button"
-              variant="secondary"
-              icon="refresh"
-              onClick={() => void carregarUsuarios()}
-              disabled={carregando}
+              key={perfil}
+              id={`aba-usuarios-${perfil}`}
+              role="tab"
+              aria-selected={perfil === perfilAtivo}
+              aria-controls="lista-usuarios"
+              tabIndex={perfil === perfilAtivo ? 0 : -1}
+              onClick={() => setPerfilAtivo(perfil)}
+              onKeyDown={(event) => navegarAbas(event, indice)}
             >
-              Atualizar
-            </Button>
-          </div>
+              {rotulo}
+            </button>
+          ))}
         </div>
 
-        <div className="form-row-2">
-          <TextField
-            id="buscaUsuario"
-            name="buscaUsuario"
-            label="Buscar usuário"
-            icon="search"
-            type="search"
-            placeholder="Nome, e-mail ou matrícula"
-            value={busca}
-            onChange={(event) => setBusca(event.target.value)}
-          />
-
-          <div className="form-field">
-            <label htmlFor="filtroPerfil" className="label-with-icon">
-              <MaterialIcon name="filter_list" className="field-icon" />
-              <span>Perfil</span>
-            </label>
-            <select
-              id="filtroPerfil"
-              name="filtroPerfil"
-              value={filtroPerfil}
-              onChange={(event) =>
-                setFiltroPerfil(event.target.value as '' | PerfilUsuario)
-              }
-              disabled={carregando}
-            >
-              <option value="">Todos os perfis</option>
-              <option value="ALUNO">Alunos (ALUNO)</option>
-              <option value="PROFESSOR">Professores (PROFESSOR)</option>
-              <option value="ADMIN">Administradores (ADMIN)</option>
-            </select>
+        <div id="lista-usuarios" role="tabpanel" aria-labelledby={`aba-usuarios-${perfilAtivo}`}>
+          <div className="usuarios-ferramentas">
+            <TextField
+              id="buscaUsuario"
+              name="buscaUsuario"
+              label={`Buscar ${abaAtiva.busca}`}
+              icon="search"
+              type="search"
+              placeholder="Nome, e-mail ou matrícula"
+              value={busca}
+              onChange={(event) => setBusca(event.target.value)}
+            />
+            <div className="panel-actions">
+              {!carregando && !erro && (
+                <span className="badge-count">
+                  {usuariosFiltrados.length}{' '}
+                  {usuariosFiltrados.length === 1 ? 'registro' : 'registros'}
+                </span>
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                icon="refresh"
+                onClick={() => void carregarUsuarios()}
+                disabled={carregando}
+              >
+                Atualizar
+              </Button>
+            </div>
           </div>
-        </div>
 
-        {erro && <AlertBanner message={erro} variant="error" />}
-
-        {carregando ? (
-          <div className="empty-state">
-            <p>Carregando usuários cadastrados...</p>
-          </div>
-        ) : erro ? null : usuariosFiltrados.length === 0 ? (
-          <div className="empty-state">
-            <MaterialIcon name="search_off" className="field-icon" />
-            <p>Nenhum usuário encontrado.</p>
-            <p>
-              {busca.trim() || filtroPerfil
-                ? 'Ajuste o filtro de perfil ou o termo de busca para visualizar outros registros.'
-                : 'Ainda não há usuários cadastrados no sistema.'}
-            </p>
-          </div>
-        ) : (
-          <div className="data-table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Matrícula / Documento</th>
-                  <th>E-mail</th>
-                  <th>Perfil</th>
-                </tr>
-              </thead>
-              <tbody>
-                {usuariosFiltrados.map((usuario) => (
-                  <tr key={usuario.id}>
-                    <td>
-                      <strong>{usuario.nome}</strong>
-                    </td>
-                    <td>
-                      <span className="meta-code">{usuario.matricula}</span>
-                    </td>
-                    <td>{usuario.email}</td>
-                    <td>
-                      <span className={CLASSE_BADGE_PERFIL[usuario.perfil]}>
-                        {usuario.perfil}
-                      </span>
-                    </td>
+          {erro && <AlertBanner message={erro} />}
+          {carregando ? (
+            <LoadingRows rotulo="Carregando usuários" />
+          ) : erro ? null : usuariosFiltrados.length === 0 ? (
+            <EmptyState
+              icone="search_off"
+              titulo={termo ? 'Nenhum resultado para a busca.' : abaAtiva.vazio}
+              descricao={termo ? 'Tente outro nome, e-mail ou matrícula.' : undefined}
+            />
+          ) : (
+            <div className="data-table-wrapper">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Matrícula / Documento</th>
+                    <th scope="col">E-mail</th>
+                    {perfilAtivo === 'TODOS' && <th scope="col">Perfil</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {usuariosFiltrados.map(({ id, nome, email, matricula, perfil }) => (
+                    <tr key={id}>
+                      <td>
+                        <strong>{nome}</strong>
+                      </td>
+                      <td>
+                        <span className="meta-code">{matricula}</span>
+                      </td>
+                      <td>{email}</td>
+                      {perfilAtivo === 'TODOS' && <td><RoleBadge perfil={perfil} /></td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
+
+      {exibirCadastro && (
+        <CadastroUsuarioModal
+          perfilInicial={perfilAtivo === 'PROFESSOR' ? 'PROFESSOR' : 'ALUNO'}
+          onCadastrado={confirmarCadastro}
+          onFechar={() => setExibirCadastro(false)}
+        />
+      )}
     </section>
   );
 }
