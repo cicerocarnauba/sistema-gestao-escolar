@@ -51,9 +51,9 @@ O foco é centralizar o fluxo acadêmico básico entre secretaria, professores e
 
 - **RN01 — Intervalo válido de notas:** toda nota deve estar entre `0,0` e `10,0`.
 - **RN02 — Vínculo obrigatório do professor:** apenas o professor titular da turma pode lançar ou alterar notas daquela turma.
-- **RN03 — Unicidade de matrícula:** um aluno não pode ser matriculado mais de uma vez na mesma turma e período letivo.
+- **RN03 — Unicidade de matrícula:** um aluno não pode ser matriculado mais de uma vez na mesma turma e período letivo. A reativação de uma matrícula encerrada reaproveita o registro existente.
 - **RN04 — Pré-requisito de matrícula para nota:** só é permitido lançar notas para alunos com matrícula ativa na turma.
-- **RN05 — Cálculo de situação no boletim:** *Aprovado* (média ≥ 7,0), *Reprovado* (média < 7,0) ou *Em andamento* (sem notas lançadas).
+- **RN05 — Cálculo de situação no boletim:** *Aprovado* (média ≥ 7,0), *Reprovado* (média < 7,0) ou *Em andamento* (sem notas lançadas). A comparação usa a média antes do arredondamento para exibição.
 
 ### Fluxos principais
 
@@ -65,7 +65,7 @@ O foco é centralizar o fluxo acadêmico básico entre secretaria, professores e
 
 A aplicação segue a **Arquitetura Hexagonal (Ports and Adapters)**, isolando as regras acadêmicas de frameworks e do banco de dados.
 
-- **Domínio (núcleo):** entidades e invariantes de negócio (`Usuario`, `Turma`, `Matricula`, `Nota`), sem dependência de framework web ou driver de banco.
+- **Domínio (núcleo):** entidades `Usuario`, `Turma`, `Matricula` e `Nota` e objeto de valor `Boletim`, sem dependência de framework web ou driver de banco.
 - **Portas de entrada (Input / Driving Ports):** contratos dos casos de uso (`AutenticarUsuarioPort`, `ValidarTokenPort`, `CadastrarUsuarioPort`, `ListarUsuariosPort`, `CriarTurmaPort`, `ConsultarTurmasPort`, `ListarTurmasProfessorPort`, `MatricularAlunoPort`, `ListarMatriculasPort`, `LancarNotaPort` e `ConsultarBoletimPort`), acionados por adaptadores primários (Controllers REST).
 - **Portas de saída (Output / Driven Ports):** interfaces de persistência e autenticação (`AuthServicePort`, `UsuarioRepoPort`, `TurmaRepoPort`, `MatriculaRepoPort` e `NotaRepoPort`), implementadas por adaptadores secundários (`JwtBcryptAuthAdapter`, `UsuarioRepositoryAdapter`, `TurmaRepositoryAdapter`, `MatriculaRepositoryAdapter` e `NotaRepositoryAdapter`).
 
@@ -77,16 +77,21 @@ A aplicação segue a **Arquitetura Hexagonal (Ports and Adapters)**, isolando a
 | API de Gestão Escolar (Backend) | Node.js / TypeScript (REST API) | Casos de uso e regras de negócio no núcleo hexagonal + adaptadores REST e SQL |
 | Banco de Dados | PostgreSQL (ou SQLite em dev) | Persistência de usuários, perfis, turmas, matrículas e notas |
 
-### Endpoints REST previstos
+O HTTPS dos diagramas se refere à implantação. A execução local abaixo usa HTTP. O adaptador de banco executa SQL via conexão no PostgreSQL e acessa um arquivo local no SQLite.
+
+### Endpoints REST
 
 | Fluxo / RF | Endpoint | Perfil |
 |---|---|---|
 | Autenticação (RF01) | `POST /auth/login` | Público |
 | Cadastro de Usuários (RF03) | `POST /usuarios` | `ADMIN` |
-| Criação e Listagem de Turmas (RF04, RF06, RF07, RF09) | `POST /turmas` · `GET /turmas` · `GET /professores/me/turmas` | `ADMIN` / `PROFESSOR` / `ALUNO` |
-| Matrícula de Aluno (RF05) | `POST /matriculas` · `GET /matriculas` | `ADMIN` |
+| Listagem de Usuários (RF06) | `GET /usuarios` | `ADMIN` |
+| Criação de Turma (RF04) | `POST /turmas` | `ADMIN` |
+| Resumo de Turmas por Perfil (RF06, RF07, RF09) | `GET /turmas` | `ADMIN` / `PROFESSOR` / `ALUNO` |
+| Turmas do Professor com Alunos Ativos e Notas (RF07) | `GET /professores/me/turmas` | `PROFESSOR` |
+| Criação e Listagem de Matrículas (RF05, RF06) | `POST /matriculas` · `GET /matriculas` | `ADMIN` |
 | Lançamento de Notas (RF08) | `POST /notas` · `PUT /notas/:id` | `PROFESSOR` |
-| Consulta de Boletim (RF09, RF10) | `GET /boletim` | `ALUNO` |
+| Consulta de Boletim (RF10) | `GET /boletim` | `ALUNO` |
 
 ### Diagramas (C4)
 
@@ -96,16 +101,17 @@ Os códigos-fonte dos diagramas ficam em [`docs/`](docs/) e as imagens estática
   ```bash
   docker run -it --rm -p 8080:8080 -u "$(id -u):$(id -g)" -v "$PWD/docs:/usr/local/structurizr" structurizr/structurizr:latest local
   ```
-  Acesse `http://localhost:8080` e clique duas vezes em qualquer componente do C3 para abrir seu diagrama de código (C4).
+  Acesse `http://localhost:8080` e clique duas vezes em qualquer componente do C3 para abrir o SVG do seu diagrama de código (C4). O Structurizr Local carrega os SVGs de `docs/img/code/`, que devem ser atualizados quando o PlantUML mudar.
+- **Imagens C1, C2 e C3:** são exportadas do visualizador do Structurizr a partir de `docs/workspace.dsl`. Para atualizá-las, abra a vista correspondente no Structurizr Local e use o menu de exportação de PNG ou SVG.
 - **Structurizr Playground Web (sem instalação):** copie e cole [`docs/workspace-web.dsl`](docs/workspace-web.dsl) em [playground.structurizr.com](https://playground.structurizr.com) — o duplo clique em cada componente do C3 abre o respectivo diagrama de código (SVG) em uma nova aba.
-- **Fontes C4 (PlantUML):** os 14 diagramas de código (um por componente do C3) estão em [`docs/code/`](docs/code/).
+- **Fontes C4 (PlantUML):** os 16 diagramas de código (um por componente do C3) estão em [`docs/code/`](docs/code/).
 
 Checklist dos níveis C4:
 
-- [x] **Nível 1 — Contexto** ([PNG](docs/img/contexto.png) · [Google Drive](https://drive.google.com/file/d/1yu138ALJhnlcqqYpGP0vzdT3wPmIysaD/view?usp=sharing) · [DSL](docs/workspace.dsl))
-- [x] **Nível 2 — Containers** ([PNG](docs/img/containers.png) · [Google Drive](https://drive.google.com/file/d/1UgPXfaxJO6yNx2u8hJ4T4mLIaPUNipiF/view?usp=sharing) · [DSL](docs/workspace.dsl))
+- [x] **Nível 1 — Contexto** ([PNG](docs/img/contexto.png) · [DSL](docs/workspace.dsl))
+- [x] **Nível 2 — Containers** ([PNG](docs/img/containers.png) · [DSL](docs/workspace.dsl))
 - [x] **Nível 3 — Componentes** ([SVG](docs/img/componentes.svg) · [PNG](docs/img/componentes.png) · [DSL](docs/workspace.dsl))
-- [x] **Nível 4 — Código (14 componentes em PlantUML)** ([SVGs](docs/img/code/) · [Fontes `.puml`](docs/code/) · [DSL Local](docs/workspace.dsl) · [DSL Web](docs/workspace-web.dsl))
+- [x] **Nível 4 — Código (16 componentes em PlantUML)** ([SVGs](docs/img/code/) · [Fontes `.puml`](docs/code/) · [DSL Local](docs/workspace.dsl) · [DSL Web](docs/workspace-web.dsl))
 
 #### C1 — Diagrama de Contexto
 
@@ -138,11 +144,13 @@ Demais diagramas de código C4 (um por componente do C3):
   - [`AuthServicePort`](docs/img/code/auth-service-port.svg) ([`.puml`](docs/code/auth-service-port.puml))
   - [`UsuarioRepoPort`](docs/img/code/usuario-repo-port.svg) ([`.puml`](docs/code/usuario-repo-port.puml))
   - [`TurmaRepoPort`](docs/img/code/turma-repo-port.svg) ([`.puml`](docs/code/turma-repo-port.puml))
+  - [`MatriculaRepoPort`](docs/img/code/matricula-repo-port.svg) ([`.puml`](docs/code/matricula-repo-port.puml))
   - [`NotaRepoPort`](docs/img/code/nota-repo-port.svg) ([`.puml`](docs/code/nota-repo-port.puml))
 - **Driven Adapters (Saída / Infraestrutura):**
   - [`JwtBcryptAuthAdapter`](docs/img/code/jwt-bcrypt-auth-adapter.svg) ([`.puml`](docs/code/jwt-bcrypt-auth-adapter.puml))
   - [`UsuarioRepositoryAdapter`](docs/img/code/usuario-repository-adapter.svg) ([`.puml`](docs/code/usuario-repository-adapter.puml))
   - [`TurmaRepositoryAdapter`](docs/img/code/turma-repository-adapter.svg) ([`.puml`](docs/code/turma-repository-adapter.puml))
+  - [`MatriculaRepositoryAdapter`](docs/img/code/matricula-repository-adapter.svg) ([`.puml`](docs/code/matricula-repository-adapter.puml))
   - [`NotaRepositoryAdapter`](docs/img/code/nota-repository-adapter.svg) ([`.puml`](docs/code/nota-repository-adapter.puml))
 
 ## Estrutura do repositório
@@ -151,24 +159,22 @@ Demais diagramas de código C4 (um por componente do C3):
 .
 ├── README.md
 ├── docs/
-│   ├── workspace.dsl                 # Structurizr DSL — Local (C1, C2, C3 e 14 Image Views C4)
+│   ├── workspace.dsl                 # Structurizr DSL — Local (C1, C2, C3 e 16 Image Views C4)
 │   ├── workspace-web.dsl             # Structurizr DSL — Playground Web (links C4 via Kroki)
-│   ├── code/                         # 14 diagramas de código C4 em PlantUML (.puml)
-│   ├── codigo-dominio.mmd            # Fonte Mermaid C4 — Entidades e Regras de Domínio
-│   ├── codigo-lancar-nota.mmd        # Fonte Mermaid C4 — Caso de Uso LancarNotaPort
+│   ├── code/                         # 16 diagramas de código C4 em PlantUML (.puml)
 │   └── img/                          # Imagens exportadas dos diagramas (PNG e SVG)
 │       ├── contexto.png              # Diagrama C1 — Contexto
 │       ├── containers.png            # Diagrama C2 — Containers
 │       ├── componentes.{svg,png}     # Diagrama C3 — Componentes (Arquitetura Hexagonal)
-│       └── code/                     # 14 diagramas C4 (SVG) gerados a partir de docs/code/*.puml
+│       └── code/                     # 16 diagramas C4 (SVG) gerados a partir de docs/code/*.puml
 ├── backend/                          # API Node.js / TypeScript (Arquitetura Hexagonal)
 │   └── src/
 │       ├── core/
-│       │   ├── domain/               # Entidades (Usuario, Turma, Matricula, Nota) e DomainError
+│       │   ├── domain/               # Entidades, Boletim, autorização e erros de domínio
 │       │   ├── ports/
 │       │   │   ├── in/               # Input Ports (contratos dos casos de uso)
 │       │   │   └── out/              # Output Ports (contratos de repositórios e auth)
-│       │   └── usecases/             # Implementações dos casos de uso (AutenticarUsuario, ValidarToken, ...)
+│       │   └── usecases/             # Implementações dos casos de uso (AutenticarUsuarioUseCase, ValidarTokenUseCase, ...)
 │       ├── adapters/
 │       │   ├── inbound/http/         # AuthController, AuthMiddleware (JWT/RBAC), rotas REST e errorHandler
 │       │   └── outbound/             # JwtBcryptAuthAdapter, UsuarioRepositoryAdapter, SQLite/PostgreSQL e seed
@@ -179,7 +185,7 @@ Demais diagramas de código C4 (um por componente do C3):
         ├── contexts/                 # Contexto de sessão e autenticação (AuthContext)
         ├── hooks/                    # Estado e ações por tela (useTurmasProfessor)
         ├── pages/                    # Login, Perfil e telas separadas por perfil (admin, professor, aluno)
-        ├── services/                 # Cliente HTTP (api.ts com Bearer JWT) e um serviço por controller do C3 (authService, turmaService, notaService); mocks/ temporários
+        ├── services/                 # Cliente HTTP com Bearer JWT e serviços para as rotas da API
         ├── utils/                    # Funções puras de apoio (notas, texto, erros)
         └── styles/                   # CSS modularizado (tokens, base, layout, login, modal, notas, perfil, global)
 ```

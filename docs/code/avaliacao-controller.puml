@@ -20,19 +20,19 @@ skinparam noteBorderColor #666666
 
 package "AvaliacaoController" as pkg_avaliacao_controller {
     interface LancarNotaPort {
-        + executar(input: LancarNotaInput) : Promise<NotaOutput>
+        + executar(input: LancarNotaInput, solicitante: SolicitanteAutenticado) : Promise<NotaOutput>
     }
 
     interface ConsultarBoletimPort {
-        + executar(alunoId: string) : Promise<ItemBoletimOutput[]>
+        + executar(alunoId: string, solicitante: SolicitanteAutenticado) : Promise<ItemBoletimOutput[]>
     }
 
     class AvaliacaoController {
         - lancarNota : LancarNotaPort
         - consultarBoletim : ConsultarBoletimPort
-        + postNota(req: Request, res: Response) : Promise<void>
-        + putNota(req: Request, res: Response) : Promise<void>
-        + getBoletim(req: Request, res: Response) : Promise<void>
+        + postNota(req: Request, res: Response, next: NextFunction) : Promise<void>
+        + putNota(req: Request, res: Response, next: NextFunction) : Promise<void>
+        + getBoletim(req: Request, res: Response, next: NextFunction) : Promise<void>
     }
 
     class LancarNotaInput {

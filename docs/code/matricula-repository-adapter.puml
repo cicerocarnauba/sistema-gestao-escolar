@@ -1,0 +1,60 @@
+@startuml
+set separator none
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam dpi 180
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam packageStyle folder
+skinparam packageBackgroundColor #FFFFFF
+skinparam packageBorderColor #333333
+skinparam packageFontStyle bold
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #FFFFFF
+skinparam classBorderColor #333333
+skinparam arrowColor #333333
+skinparam arrowFontColor #222222
+skinparam noteBackgroundColor #FAFAFA
+skinparam noteBorderColor #666666
+
+package "MatriculaRepositoryAdapter" as pkg_matricula_repository_adapter {
+    interface MatriculaRepoPort {
+        + salvar(matricula: Matricula) : Promise<void>
+        + atualizar(matricula: Matricula) : Promise<void>
+        + buscarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Matricula | null>
+        + listarPorTurma(turmaId: string) : Promise<Matricula[]>
+        + listarPorAluno(alunoId: string) : Promise<Matricula[]>
+        + listarTodas() : Promise<Matricula[]>
+    }
+
+    class MatriculaRepositoryAdapter implements MatriculaRepoPort {
+        - db : DatabaseClient
+        + salvar(matricula: Matricula) : Promise<void>
+        + atualizar(matricula: Matricula) : Promise<void>
+        + buscarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Matricula | null>
+        + listarPorTurma(turmaId: string) : Promise<Matricula[]>
+        + listarPorAluno(alunoId: string) : Promise<Matricula[]>
+        + listarTodas() : Promise<Matricula[]>
+    }
+
+    class DatabaseClient {
+        + driver : 'sqlite' | 'postgres'
+        + sqlite? : Database
+        + pgPool? : Pool
+    }
+
+    class MatriculaRow {
+        ~ id : string
+        ~ aluno_id : string
+        ~ turma_id : string
+        ~ ativa : number
+        ~ criada_em? : string
+    }
+
+    MatriculaRepositoryAdapter --> "1" DatabaseClient : executa SQL
+    MatriculaRepositoryAdapter ..> MatriculaRow : mapeia matrícula
+}
+
+caption \n<size:15><b>Code View: Sistema de Gestão Escolar - MatriculaRepositoryAdapter</b></size>
+@enduml

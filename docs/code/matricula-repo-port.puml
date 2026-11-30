@@ -1,0 +1,45 @@
+@startuml
+set separator none
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam dpi 180
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam packageStyle folder
+skinparam packageBackgroundColor #FFFFFF
+skinparam packageBorderColor #333333
+skinparam packageFontStyle bold
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #FFFFFF
+skinparam classBorderColor #333333
+skinparam arrowColor #333333
+skinparam arrowFontColor #222222
+skinparam noteBackgroundColor #FAFAFA
+skinparam noteBorderColor #666666
+
+package "MatriculaRepoPort" as pkg_matricula_repo_port {
+    interface MatriculaRepoPort {
+        + salvar(matricula: Matricula) : Promise<void>
+        + atualizar(matricula: Matricula) : Promise<void>
+        + buscarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Matricula | null>
+        + listarPorTurma(turmaId: string) : Promise<Matricula[]>
+        + listarPorAluno(alunoId: string) : Promise<Matricula[]>
+        + listarTodas() : Promise<Matricula[]>
+    }
+
+    class Matricula {
+        - id : string
+        - alunoId : string
+        - turmaId : string
+        - ativa : boolean
+        + criadaEm : Date
+        + estaAtiva() : boolean
+        + encerrar() : void
+    }
+
+    MatriculaRepoPort ..> Matricula : persiste e consulta
+}
+
+caption \n<size:15><b>Code View: Sistema de Gestão Escolar - MatriculaRepoPort</b></size>
+@enduml

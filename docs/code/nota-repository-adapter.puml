@@ -24,6 +24,7 @@ package "NotaRepositoryAdapter" as pkg_nota_repository_adapter {
         + atualizar(nota: Nota) : Promise<void>
         + buscarPorId(id: string) : Promise<Nota | null>
         + listarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Nota[]>
+        + listarPorAluno(alunoId: string) : Promise<Nota[]>
         + listarPorTurma(turmaId: string) : Promise<Nota[]>
     }
 
@@ -33,6 +34,7 @@ package "NotaRepositoryAdapter" as pkg_nota_repository_adapter {
         + atualizar(nota: Nota) : Promise<void>
         + buscarPorId(id: string) : Promise<Nota | null>
         + listarPorAlunoETurma(alunoId: string, turmaId: string) : Promise<Nota[]>
+        + listarPorAluno(alunoId: string) : Promise<Nota[]>
         + listarPorTurma(turmaId: string) : Promise<Nota[]>
         - mapRowToEntity(row: NotaRow) : Nota
     }

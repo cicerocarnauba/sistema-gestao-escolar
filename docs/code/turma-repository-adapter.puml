@@ -23,11 +23,10 @@ package "TurmaRepositoryAdapter" as pkg_turma_repository_adapter {
         + salvar(turma: Turma) : Promise<void>
         + buscarPorId(id: string) : Promise<Turma | null>
         + buscarPorCodigo(codigo: string, periodoLetivo: string) : Promise<Turma | null>
+        + listarPorIds(ids: readonly string[]) : Promise<Turma[]>
         + listarTodas() : Promise<Turma[]>
         + listarPorProfessor(professorId: string) : Promise<Turma[]>
         + listarPorAlunoMatriculado(alunoId: string) : Promise<Turma[]>
-        + salvarMatricula(matricula: Matricula) : Promise<void>
-        + buscarMatriculaAtiva(alunoId: string, turmaId: string) : Promise<Matricula | null>
     }
 
     class TurmaRepositoryAdapter implements TurmaRepoPort {
@@ -35,16 +34,16 @@ package "TurmaRepositoryAdapter" as pkg_turma_repository_adapter {
         + salvar(turma: Turma) : Promise<void>
         + buscarPorId(id: string) : Promise<Turma | null>
         + buscarPorCodigo(codigo: string, periodoLetivo: string) : Promise<Turma | null>
+        + listarPorIds(ids: readonly string[]) : Promise<Turma[]>
         + listarTodas() : Promise<Turma[]>
         + listarPorProfessor(professorId: string) : Promise<Turma[]>
         + listarPorAlunoMatriculado(alunoId: string) : Promise<Turma[]>
-        + salvarMatricula(matricula: Matricula) : Promise<void>
-        + buscarMatriculaAtiva(alunoId: string, turmaId: string) : Promise<Matricula | null>
     }
 
     interface DatabaseClient {
-        + query<T>(sql: string, params?: unknown[]) : Promise<T[]>
-        + execute(sql: string, params?: unknown[]) : Promise<void>
+        + driver : 'sqlite' | 'postgres'
+        + sqlite? : Database
+        + pgPool? : Pool
     }
 
     class TurmaRow {
@@ -55,16 +54,8 @@ package "TurmaRepositoryAdapter" as pkg_turma_repository_adapter {
         ~ professor_id : string
     }
 
-    class MatriculaRow {
-        ~ id : string
-        ~ aluno_id : string
-        ~ turma_id : string
-        ~ ativa : number
-    }
-
     TurmaRepositoryAdapter --> "1" DatabaseClient : executa SQL
     TurmaRepositoryAdapter ..> TurmaRow : mapeia turma
-    TurmaRepositoryAdapter ..> MatriculaRow : mapeia matrícula
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - TurmaRepositoryAdapter</b></size>

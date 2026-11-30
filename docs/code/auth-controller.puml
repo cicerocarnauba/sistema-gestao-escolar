@@ -35,7 +35,7 @@ package "AuthController" as pkg_auth_controller {
     class AuthMiddleware {
         - validarToken : ValidarTokenPort
         + autenticar(req: Request, res: Response, next: NextFunction) : void
-        + exigirPerfis(perfis: Perfil[]) : RequestHandler
+        + exigirPerfis(perfis: readonly Perfil[]) : RequestHandler
     }
 
     class LoginRequestDTO {

@@ -20,15 +20,15 @@ skinparam noteBorderColor #666666
 
 package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     interface CadastrarUsuarioPort {
-        + executar(input: CadastrarUsuarioInput) : Promise<Usuario>
+        + executar(input: CadastrarUsuarioInput, solicitante: SolicitanteAutenticado) : Promise<UsuarioResumoOutput>
     }
 
     interface ListarUsuariosPort {
-        + executar(filtroPerfil?: Perfil) : Promise<Usuario[]>
+        + executar(filtroPerfil: Perfil | undefined, solicitante: SolicitanteAutenticado) : Promise<UsuarioResumoOutput[]>
     }
 
     interface CriarTurmaPort {
-        + executar(input: CriarTurmaInput) : Promise<Turma>
+        + executar(input: CriarTurmaInput, solicitante: SolicitanteAutenticado) : Promise<TurmaResumoOutput>
     }
 
     interface ConsultarTurmasPort {
@@ -36,37 +36,60 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     }
 
     interface MatricularAlunoPort {
-        + executar(input: MatricularAlunoInput) : Promise<Matricula>
+        + executar(input: MatricularAlunoInput, solicitante: SolicitanteAutenticado) : Promise<MatriculaOutput>
+    }
+
+    interface ListarTurmasProfessorPort {
+        + executar(professorId: string, solicitante: SolicitanteAutenticado) : Promise<TurmaProfessorOutput[]>
+    }
+
+    interface ListarMatriculasPort {
+        + executar(solicitante: SolicitanteAutenticado) : Promise<MatriculaDetalhadaOutput[]>
     }
 
     class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
         - usuarioRepo : UsuarioRepoPort
         - authService : AuthServicePort
-        + executar(input: CadastrarUsuarioInput) : Promise<Usuario>
+        + executar(input: CadastrarUsuarioInput, solicitante: SolicitanteAutenticado) : Promise<UsuarioResumoOutput>
     }
 
     class ListarUsuariosUseCase implements ListarUsuariosPort {
         - usuarioRepo : UsuarioRepoPort
-        + executar(filtroPerfil?: Perfil) : Promise<Usuario[]>
+        + executar(filtroPerfil: Perfil | undefined, solicitante: SolicitanteAutenticado) : Promise<UsuarioResumoOutput[]>
     }
 
     class CriarTurmaUseCase implements CriarTurmaPort {
         - turmaRepo : TurmaRepoPort
         - usuarioRepo : UsuarioRepoPort
-        + executar(input: CriarTurmaInput) : Promise<Turma>
+        + executar(input: CriarTurmaInput, solicitante: SolicitanteAutenticado) : Promise<TurmaResumoOutput>
     }
 
     class ConsultarTurmasUseCase implements ConsultarTurmasPort {
         - turmaRepo : TurmaRepoPort
-        - matriculaRepo : MatriculaRepoPort
-        - notaRepo : NotaRepoPort
+        - usuarioRepo : UsuarioRepoPort
         + executar(filtro: ConsultarTurmasFiltro) : Promise<TurmaResumoOutput[]>
     }
 
-    class MatricularAlunoUseCase implements MatricularAlunoPort {
+    class ListarTurmasProfessorUseCase implements ListarTurmasProfessorPort {
+        - turmaRepo : TurmaRepoPort
+        - matriculaRepo : MatriculaRepoPort
+        - usuarioRepo : UsuarioRepoPort
+        - notaRepo : NotaRepoPort
+        + executar(professorId: string, solicitante: SolicitanteAutenticado) : Promise<TurmaProfessorOutput[]>
+    }
+
+    class ListarMatriculasUseCase implements ListarMatriculasPort {
+        - matriculaRepo : MatriculaRepoPort
         - turmaRepo : TurmaRepoPort
         - usuarioRepo : UsuarioRepoPort
-        + executar(input: MatricularAlunoInput) : Promise<Matricula>
+        + executar(solicitante: SolicitanteAutenticado) : Promise<MatriculaDetalhadaOutput[]>
+    }
+
+    class MatricularAlunoUseCase implements MatricularAlunoPort {
+        - usuarioRepo : UsuarioRepoPort
+        - turmaRepo : TurmaRepoPort
+        - matriculaRepo : MatriculaRepoPort
+        + executar(input: MatricularAlunoInput, solicitante: SolicitanteAutenticado) : Promise<MatriculaOutput>
     }
 
     class Usuario {
@@ -93,6 +116,7 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
         - alunoId : string
         - turmaId : string
         - ativa : boolean
+        + criadaEm : Date
         + estaAtiva() : boolean
         + encerrar() : void
     }
@@ -100,7 +124,9 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     CadastrarUsuarioUseCase ..> Usuario : cria Aluno / Professor
     ListarUsuariosUseCase ..> Usuario : consulta
     CriarTurmaUseCase ..> Turma : cria e vincula titular
-    ConsultarTurmasUseCase ..> Turma : filtra por perfil (RF07 retorna alunos e notas)
+    ConsultarTurmasUseCase ..> Turma : filtra por perfil (RF06, RF09)
+    ListarTurmasProfessorUseCase ..> Turma : consulta titular, alunos ativos e notas (RF07)
+    ListarMatriculasUseCase ..> Matricula : lista matrículas e seus vínculos
     MatricularAlunoUseCase ..> Matricula : garante unicidade (RN03)
     Turma "*" --> "1" Usuario : tem titular (PROFESSOR)
     Matricula "*" --> "1" Usuario : vincula (ALUNO)

@@ -20,7 +20,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
                 group "Núcleo Hexagonal (Casos de Uso, Domínio e Portas)" {
                     securityComponent = component "Security & Auth Core" "Portas AutenticarUsuarioPort e ValidarTokenPort; valida credenciais, token e perfil de acesso com a entidade Usuario." "Input Ports / Use Cases" "Core"
                     academicoCore = component "Gestão Acadêmica Core" "Portas CadastrarUsuarioPort, ListarUsuariosPort, CriarTurmaPort, ConsultarTurmasPort, ListarTurmasProfessorPort, MatricularAlunoPort e ListarMatriculasPort; entidades Usuario, Turma e Matricula (RN03)." "Input Ports / Domain" "Core"
-                    avaliacaoCore = component "Avaliação e Notas Core" "Portas LancarNotaPort e ConsultarBoletimPort; entidades Nota e Boletim e regras RN01, RN02, RN04 e RN05." "Input Ports / Domain" "Core"
+                    avaliacaoCore = component "Avaliação e Notas Core" "Portas LancarNotaPort e ConsultarBoletimPort; entidade Nota e objeto de valor Boletim e regras RN01, RN02, RN04 e RN05." "Input Ports / Domain" "Core"
 
                     authServicePort = component "AuthServicePort" "Contrato para hash de senha (bcrypt) e emissão/validação de token JWT." "Output Port (Interface)" "Core"
                     usuarioRepoPort = component "UsuarioRepoPort" "Contrato de busca e persistência de Usuario, Aluno e Professor." "Output Port (Interface)" "Core"
@@ -42,14 +42,14 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
 
         # Relacionamentos Nível 1 e 2
         aluno -> webApp "Acessa para consultar notas e turmas" "HTTPS"
-        professor -> webApp "Acessa para lançar notas e gerenciar turmas" "HTTPS"
+        professor -> webApp "Acessa para consultar suas turmas e lançar notas" "HTTPS"
         admin -> webApp "Acessa para administrar cadastros, turmas e matrículas" "HTTPS"
         webApp -> apiBackend "Realiza requisições de casos de uso (Portas de Entrada)" "JSON / HTTPS (REST)"
-        apiBackend -> database "Lê e persiste dados acadêmicos (Adaptador de Saída)" "SQL / TCP"
+        apiBackend -> database "Lê e persiste dados acadêmicos (Adaptador de Saída)" "SQL"
 
         # Relacionamentos Nível 3: Frontend -> Driving Adapters
         webApp -> authController "POST /auth/login" "JSON / HTTPS"
-        webApp -> academicoController "/usuarios, /turmas, /matriculas" "JSON / HTTPS"
+        webApp -> academicoController "/usuarios, /turmas, /professores/me/turmas, /matriculas" "JSON / HTTPS"
         webApp -> avaliacaoController "POST/PUT /notas · GET /boletim" "JSON / HTTPS"
 
         # Driving Adapters -> Core (Input Ports)
@@ -65,7 +65,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         academicoCore -> turmaRepoPort "Turmas"
         academicoCore -> matriculaRepoPort "Matrículas"
         academicoCore -> notaRepoPort "Notas das turmas (RF07)"
-        avaliacaoCore -> turmaRepoPort "Professor titular"
+        avaliacaoCore -> turmaRepoPort "Titular e turmas do aluno"
         avaliacaoCore -> matriculaRepoPort "Matrícula ativa"
         avaliacaoCore -> notaRepoPort "Notas e boletim"
 
@@ -77,16 +77,14 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         notaRepoPort -> notaRepository "Implementado por (DIP)"
 
         # Driven Adapters -> Banco de Dados
-        usuarioRepository -> database "Lê e grava usuários" "SQL / TCP"
-        turmaRepository -> database "Lê e grava turmas" "SQL / TCP"
-        matriculaRepository -> database "Lê e grava matrículas" "SQL / TCP"
-        notaRepository -> database "Lê e grava notas" "SQL / TCP"
+        usuarioRepository -> database "Lê e grava usuários" "SQL"
+        turmaRepository -> database "Lê e grava turmas" "SQL"
+        matriculaRepository -> database "Lê e grava matrículas" "SQL"
+        notaRepository -> database "Lê e grava notas" "SQL"
     }
 
     views {
         properties {
-            "kroki.url" "https://kroki.io"
-            "kroki.format" "png"
             "structurizr.metadata" "false"
         }
 
@@ -102,7 +100,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
 
         component apiBackend "Components" {
             include *
-            autoLayout lr 300 180
+            autoLayout lr 220 140
         }
 
         # ------------------------------------------------------------
@@ -110,72 +108,82 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         # (Para usar no Playground Web, utilize docs/workspace-web.dsl)
         # ------------------------------------------------------------
         image authController "CodeAuthController" {
-            kroki "plantuml" "code/auth-controller.puml"
+            image "img/code/auth-controller.svg"
             title "Code View: Sistema de Gestão Escolar - AuthController"
         }
 
         image academicoController "CodeAcademicoController" {
-            kroki "plantuml" "code/academico-controller.puml"
+            image "img/code/academico-controller.svg"
             title "Code View: Sistema de Gestão Escolar - AcademicoController"
         }
 
         image avaliacaoController "CodeAvaliacaoController" {
-            kroki "plantuml" "code/avaliacao-controller.puml"
+            image "img/code/avaliacao-controller.svg"
             title "Code View: Sistema de Gestão Escolar - AvaliacaoController"
         }
 
         image securityComponent "CodeSecurityAuthCore" {
-            kroki "plantuml" "code/security-auth-core.puml"
+            image "img/code/security-auth-core.svg"
             title "Code View: Sistema de Gestão Escolar - Security & Auth Core"
         }
 
         image academicoCore "CodeGestaoAcademicaCore" {
-            kroki "plantuml" "code/gestao-academica-core.puml"
+            image "img/code/gestao-academica-core.svg"
             title "Code View: Sistema de Gestão Escolar - Gestão Acadêmica Core"
         }
 
         image avaliacaoCore "CodeAvaliacaoNotasCore" {
-            kroki "plantuml" "code/avaliacao-notas-core.puml"
+            image "img/code/avaliacao-notas-core.svg"
             title "Code View: Sistema de Gestão Escolar - Avaliação e Notas Core"
         }
 
         image authServicePort "CodeAuthServicePort" {
-            kroki "plantuml" "code/auth-service-port.puml"
+            image "img/code/auth-service-port.svg"
             title "Code View: Sistema de Gestão Escolar - AuthServicePort"
         }
 
         image usuarioRepoPort "CodeUsuarioRepoPort" {
-            kroki "plantuml" "code/usuario-repo-port.puml"
+            image "img/code/usuario-repo-port.svg"
             title "Code View: Sistema de Gestão Escolar - UsuarioRepoPort"
         }
 
         image turmaRepoPort "CodeTurmaRepoPort" {
-            kroki "plantuml" "code/turma-repo-port.puml"
+            image "img/code/turma-repo-port.svg"
             title "Code View: Sistema de Gestão Escolar - TurmaRepoPort"
         }
 
+        image matriculaRepoPort "CodeMatriculaRepoPort" {
+            image "img/code/matricula-repo-port.svg"
+            title "Code View: Sistema de Gestão Escolar - MatriculaRepoPort"
+        }
+
         image notaRepoPort "CodeNotaRepoPort" {
-            kroki "plantuml" "code/nota-repo-port.puml"
+            image "img/code/nota-repo-port.svg"
             title "Code View: Sistema de Gestão Escolar - NotaRepoPort"
         }
 
         image authAdapter "CodeJwtBcryptAuthAdapter" {
-            kroki "plantuml" "code/jwt-bcrypt-auth-adapter.puml"
+            image "img/code/jwt-bcrypt-auth-adapter.svg"
             title "Code View: Sistema de Gestão Escolar - JwtBcryptAuthAdapter"
         }
 
         image usuarioRepository "CodeUsuarioRepositoryAdapter" {
-            kroki "plantuml" "code/usuario-repository-adapter.puml"
+            image "img/code/usuario-repository-adapter.svg"
             title "Code View: Sistema de Gestão Escolar - UsuarioRepositoryAdapter"
         }
 
         image turmaRepository "CodeTurmaRepositoryAdapter" {
-            kroki "plantuml" "code/turma-repository-adapter.puml"
+            image "img/code/turma-repository-adapter.svg"
             title "Code View: Sistema de Gestão Escolar - TurmaRepositoryAdapter"
         }
 
+        image matriculaRepository "CodeMatriculaRepositoryAdapter" {
+            image "img/code/matricula-repository-adapter.svg"
+            title "Code View: Sistema de Gestão Escolar - MatriculaRepositoryAdapter"
+        }
+
         image notaRepository "CodeNotaRepositoryAdapter" {
-            kroki "plantuml" "code/nota-repository-adapter.puml"
+            image "img/code/nota-repository-adapter.svg"
             title "Code View: Sistema de Gestão Escolar - NotaRepositoryAdapter"
         }
 
@@ -198,6 +206,8 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
             }
             element "Component" {
                 shape Component
+                width 620
+                height 360
                 background #ffffff
                 stroke #438dd5
                 color #1168bd

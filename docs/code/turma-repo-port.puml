@@ -23,6 +23,7 @@ package "TurmaRepoPort" as pkg_turma_repo_port {
         + salvar(turma: Turma) : Promise<void>
         + buscarPorId(id: string) : Promise<Turma | null>
         + buscarPorCodigo(codigo: string, periodoLetivo: string) : Promise<Turma | null>
+        + listarPorIds(ids: readonly string[]) : Promise<Turma[]>
         + listarTodas() : Promise<Turma[]>
         + listarPorProfessor(professorId: string) : Promise<Turma[]>
         + listarPorAlunoMatriculado(alunoId: string) : Promise<Turma[]>

@@ -20,25 +20,25 @@ skinparam noteBorderColor #666666
 
 package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
     interface LancarNotaPort {
-        + executar(input: LancarNotaInput) : Promise<NotaOutput>
+        + executar(input: LancarNotaInput, solicitante: SolicitanteAutenticado) : Promise<NotaOutput>
     }
 
     interface ConsultarBoletimPort {
-        + executar(alunoId: string) : Promise<ItemBoletimOutput[]>
+        + executar(alunoId: string, solicitante: SolicitanteAutenticado) : Promise<ItemBoletimOutput[]>
     }
 
     class LancarNotaUseCase implements LancarNotaPort {
         - notaRepo : NotaRepoPort
         - turmaRepo : TurmaRepoPort
         - matriculaRepo : MatriculaRepoPort
-        + executar(input: LancarNotaInput) : Promise<NotaOutput>
+        + executar(input: LancarNotaInput, solicitante: SolicitanteAutenticado) : Promise<NotaOutput>
     }
 
     class ConsultarBoletimUseCase implements ConsultarBoletimPort {
         - matriculaRepo : MatriculaRepoPort
         - turmaRepo : TurmaRepoPort
         - notaRepo : NotaRepoPort
-        + executar(alunoId: string) : Promise<ItemBoletimOutput[]>
+        + executar(alunoId: string, solicitante: SolicitanteAutenticado) : Promise<ItemBoletimOutput[]>
     }
 
     class LancarNotaInput {
@@ -57,8 +57,17 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
         - avaliacao : string
         - valor : number
         + atualizarValor(novoValor: number) : void
+        + atualizar(avaliacao: string, novoValor: number) : void
         + {static} validarValor(valor: number) : void
-        + {static} calcularBoletim(valores: number[]) : BoletimResumo
+        + {static} calcularBoletim(valores: readonly number[]) : BoletimResumo
+    }
+
+    class Boletim <<value object>> {
+        + turmaId : string
+        + notas : readonly number[]
+        + media : number | null
+        + situacao : SituacaoAcademica
+        + {static} calcular(turmaId: string, notas: number[]) : Boletim
     }
 
     enum SituacaoAcademica {
@@ -68,9 +77,10 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
     }
 
     LancarNotaUseCase ..> LancarNotaInput : recebe
-    LancarNotaUseCase ..> Nota : valida 0..10 (RN01, RN02, RN04)
-    ConsultarBoletimUseCase ..> Nota : calcula média e situação (RN05)
-    Nota --> SituacaoAcademica : define
+    LancarNotaUseCase ..> Nota : lança ou edita (RN01, RN02, RN04)
+    ConsultarBoletimUseCase ..> Boletim : calcula por turma com matrícula ativa (RN05)
+    Boletim ..> Nota : calcula média e situação
+    Boletim --> SituacaoAcademica : define
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - Avaliação e Notas Core</b></size>
