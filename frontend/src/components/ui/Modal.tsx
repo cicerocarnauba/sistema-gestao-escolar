@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useLayoutEffect, useRef } from 'react';
 import { MaterialIcon } from './MaterialIcon';
 
 interface ModalProps {
@@ -19,23 +19,31 @@ export function Modal({
   onFechar,
   children,
 }: ModalProps) {
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !bloqueado) onFechar();
-    }
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onFechar, bloqueado]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>('[data-modal-autofocus]')?.focus();
+    return () => dialog.close();
+  }, []);
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="modal-backdrop"
-      role="presentation"
+      aria-modal="true"
+      aria-labelledby={tituloId}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!bloqueado) onFechar();
+      }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !bloqueado) onFechar();
       }}
     >
-      <div className="modal-dialog" role="dialog" aria-modal="true" aria-labelledby={tituloId}>
+      <div className="modal-dialog">
         <div className="modal-header">
           <div>
             <h2 id={tituloId}>{titulo}</h2>
@@ -53,6 +61,6 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }

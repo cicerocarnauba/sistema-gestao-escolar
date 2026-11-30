@@ -124,7 +124,7 @@ export function LancarNotaModal({
                   setErroAvaliacao(null);
                 }}
                 disabled={salvando}
-                autoFocus
+                data-modal-autofocus
                 maxLength={60}
               />
               {erroAvaliacao && <span className="field-error-text">{erroAvaliacao}</span>}
