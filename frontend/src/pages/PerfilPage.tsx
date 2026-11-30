@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ROTULO_PERFIL } from '../types';
 import { Button } from '../components/ui/Button';
-import { RoleBadge } from '../components/ui/RoleBadge';
 
 export function PerfilPage() {
   const { usuario, rotaInicialPorPerfil } = useAuth();
@@ -45,10 +44,7 @@ export function PerfilPage() {
         </div>
         <div className="perfil-dl-row">
           <dt>Perfil de acesso</dt>
-          <dd>
-            <RoleBadge perfil={usuario.perfil} />
-            <span className="perfil-dl-hint">{ROTULO_PERFIL[usuario.perfil]}</span>
-          </dd>
+          <dd>{ROTULO_PERFIL[usuario.perfil]}</dd>
         </div>
       </dl>
     </section>
