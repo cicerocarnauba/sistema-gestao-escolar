@@ -3,6 +3,7 @@ import { AlertBanner } from '../../components/ui/AlertBanner';
 import { Button } from '../../components/ui/Button';
 import { MaterialIcon } from '../../components/ui/MaterialIcon';
 import { TextField } from '../../components/ui/TextField';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   listarAlunos,
   listarMatriculas,
@@ -13,6 +14,8 @@ import { TurmaResumo, UsuarioResumo } from '../../types';
 import { MatriculaDetalhada } from '../../types/matricula';
 
 export function MatriculasPage() {
+  const { possuiPerfil } = useAuth();
+  const podeGerenciarMatriculas = possuiPerfil('ADMIN');
   const [alunos, setAlunos] = useState<UsuarioResumo[]>([]);
   const [turmas, setTurmas] = useState<TurmaResumo[]>([]);
   const [matriculas, setMatriculas] = useState<MatriculaDetalhada[]>([]);
@@ -26,6 +29,11 @@ export function MatriculasPage() {
   const [sucesso, setSucesso] = useState<string | null>(null);
 
   const carregarDados = useCallback(async () => {
+    if (!podeGerenciarMatriculas) {
+      setCarregandoDados(false);
+      setErro('Acesso negado: apenas administradores podem gerenciar matrículas.');
+      return;
+    }
     setCarregandoDados(true);
     setErro(null);
     try {
@@ -46,7 +54,7 @@ export function MatriculasPage() {
     } finally {
       setCarregandoDados(false);
     }
-  }, []);
+  }, [podeGerenciarMatriculas]);
 
   useEffect(() => {
     void carregarDados();
@@ -70,6 +78,10 @@ export function MatriculasPage() {
     event.preventDefault();
     setErro(null);
     setSucesso(null);
+    if (!podeGerenciarMatriculas) {
+      setErro('Acesso negado: apenas administradores podem efetivar matrículas.');
+      return;
+    }
     setSalvando(true);
 
     const alunoSelecionado = alunos.find((aluno) => aluno.id === alunoId);

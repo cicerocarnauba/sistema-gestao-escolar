@@ -1,10 +1,4 @@
-import {
-  CriarTurmaPayload,
-  PerfilUsuario,
-  TurmaProfessor,
-  TurmaResumo,
-  UsuarioResumo,
-} from '../types';
+import { CriarTurmaPayload, TurmaProfessor, TurmaResumo } from '../types';
 import { requisicaoApi } from './api';
 
 /**
@@ -23,13 +17,6 @@ export function listarTurmas(): Promise<TurmaResumo[]> {
   });
 }
 
-export function listarUsuarios(perfil?: PerfilUsuario): Promise<UsuarioResumo[]> {
-  const query = perfil ? `?perfil=${encodeURIComponent(perfil)}` : '';
-  return requisicaoApi<UsuarioResumo[]>(`/usuarios${query}`, {
-    method: 'GET',
-  });
-}
-
 /**
  * RF07 — turmas vinculadas ao professor autenticado, com alunos matriculados e notas.
  * Endpoint: GET /professores/me/turmas
@@ -39,3 +26,5 @@ export function listarTurmasProfessor(): Promise<TurmaProfessor[]> {
     method: 'GET',
   });
 }
+
+export { listarUsuarios } from './usuarioService';

@@ -1,17 +1,17 @@
 import crypto from 'node:crypto';
 import { DomainError } from '../domain/errors/DomainError';
+import { validarSolicitante } from '../domain/services/AutorizacaoService';
 import {
   CadastrarUsuarioInput,
   CadastrarUsuarioPort,
-  ConsultarBoletimPort,
   ConsultarTurmasFiltro,
   ConsultarTurmasPort,
-  ItemBoletimOutput,
   LancarNotaInput,
   LancarNotaPort,
   ListarTurmasProfessorPort,
   ListarUsuariosPort,
   NotaOutput,
+  SolicitanteAutenticado,
   TurmaProfessorOutput,
   TurmaResumoOutput,
   UsuarioResumoOutput,
@@ -40,7 +40,11 @@ export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
     private readonly authService: AuthServicePort,
   ) {}
 
-  async executar(input: CadastrarUsuarioInput): Promise<UsuarioResumoOutput> {
+  async executar(
+    input: CadastrarUsuarioInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<UsuarioResumoOutput> {
+    validarSolicitante(solicitante, ['ADMIN']);
     const nome = typeof input?.nome === 'string' ? input.nome.trim() : '';
     const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : '';
     const matricula = typeof input?.matricula === 'string' ? input.matricula.trim() : '';
@@ -100,7 +104,11 @@ export class CadastrarUsuarioUseCase implements CadastrarUsuarioPort {
 export class ListarUsuariosUseCase implements ListarUsuariosPort {
   constructor(private readonly usuarioRepo: UsuarioRepoPort) {}
 
-  async executar(filtroPerfil?: PerfilUsuario): Promise<UsuarioResumoOutput[]> {
+  async executar(
+    filtroPerfil: PerfilUsuario | undefined,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<UsuarioResumoOutput[]> {
+    validarSolicitante(solicitante, ['ADMIN']);
     const perfisValidos: PerfilUsuario[] = ['ADMIN', 'PROFESSOR', 'ALUNO'];
     if (filtroPerfil !== undefined && !perfisValidos.includes(filtroPerfil)) {
       throw new DomainError('Filtro de perfil inválido.', 'VALIDATION_ERROR');
@@ -124,14 +132,18 @@ export class ConsultarTurmasUseCase implements ConsultarTurmasPort {
   ) {}
 
   async executar(filtro: ConsultarTurmasFiltro): Promise<TurmaResumoOutput[]> {
+    const autenticado = validarSolicitante(
+      filtro ? { id: filtro.solicitanteId, perfil: filtro.perfil } : null,
+      ['ADMIN', 'PROFESSOR', 'ALUNO'],
+    );
     let turmas: Turma[] = [];
 
-    if (filtro.perfil === 'ADMIN') {
+    if (autenticado.perfil === 'ADMIN') {
       turmas = await this.turmaRepo.listarTodas();
-    } else if (filtro.perfil === 'PROFESSOR') {
-      turmas = await this.turmaRepo.listarPorProfessor(filtro.solicitanteId);
-    } else {
-      turmas = await this.turmaRepo.listarPorAlunoMatriculado(filtro.solicitanteId);
+    } else if (autenticado.perfil === 'PROFESSOR') {
+      turmas = await this.turmaRepo.listarPorProfessor(autenticado.id);
+    } else if (autenticado.perfil === 'ALUNO') {
+      turmas = await this.turmaRepo.listarPorAlunoMatriculado(autenticado.id);
     }
 
     const nomesProfessores = new Map<string, string>();
@@ -165,8 +177,20 @@ export class ListarTurmasProfessorUseCase implements ListarTurmasProfessorPort {
     private readonly notaRepo: NotaRepoPort,
   ) {}
 
-  async executar(professorId: string): Promise<TurmaProfessorOutput[]> {
-    const turmas = await this.turmaRepo.listarPorProfessor(professorId);
+  async executar(
+    professorId: string,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<TurmaProfessorOutput[]> {
+    const autenticado = validarSolicitante(solicitante, ['PROFESSOR']);
+    const professorIdLimpo = typeof professorId === 'string' ? professorId.trim() : '';
+    if (!professorIdLimpo || professorIdLimpo !== autenticado.id) {
+      throw new DomainError(
+        'Acesso negado às turmas de outro professor (RF02).',
+        'FORBIDDEN',
+      );
+    }
+
+    const turmas = await this.turmaRepo.listarPorProfessor(autenticado.id);
     const professores = await this.usuarioRepo.listar('PROFESSOR');
     const alunos = await this.usuarioRepo.listar('ALUNO');
 
@@ -222,16 +246,28 @@ export class LancarNotaUseCase implements LancarNotaPort {
     private readonly matriculaRepo: MatriculaRepoPort,
   ) {}
 
-  async executar(input: LancarNotaInput): Promise<NotaOutput> {
-    const professorId = typeof input?.professorAutenticadoId === 'string'
+  async executar(
+    input: LancarNotaInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<NotaOutput> {
+    const autenticado = validarSolicitante(solicitante, ['PROFESSOR']);
+    const professorInformado = typeof input?.professorAutenticadoId === 'string'
       ? input.professorAutenticadoId.trim()
       : '';
+    if (professorInformado && professorInformado !== autenticado.id) {
+      throw new DomainError(
+        'Apenas o professor titular da turma pode lançar ou editar notas (RN02).',
+        'FORBIDDEN',
+      );
+    }
+
+    const professorId = autenticado.id;
     const turmaId = typeof input?.turmaId === 'string' ? input.turmaId.trim() : '';
     const alunoId = typeof input?.alunoId === 'string' ? input.alunoId.trim() : '';
     const avaliacao = typeof input?.avaliacao === 'string' ? input.avaliacao.trim() : '';
     const valor = typeof input?.valor === 'number' ? input.valor : Number.NaN;
 
-    if (!professorId || !turmaId || !alunoId) {
+    if (!turmaId || !alunoId) {
       throw new DomainError(
         'Professor, turma e aluno são obrigatórios para lançar uma nota.',
         'VALIDATION_ERROR',

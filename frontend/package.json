@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test": "node ../backend/node_modules/tsx/dist/cli.mjs --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

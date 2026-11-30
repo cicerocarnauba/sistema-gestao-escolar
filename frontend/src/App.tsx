@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AppLayout } from './components/AppLayout';
 import { LoginPage } from './pages/LoginPage';
@@ -10,6 +10,16 @@ import { MatriculasPage } from './pages/admin/MatriculasPage';
 import { TurmasProfessorPage } from './pages/professor/TurmasProfessorPage';
 import { TurmasAlunoPage } from './pages/aluno/TurmasAlunoPage';
 import { BoletimPage } from './pages/aluno/BoletimPage';
+
+function RedirecionamentoInicial() {
+  const { autenticado, usuario, rotaInicialPorPerfil } = useAuth();
+
+  if (autenticado && usuario) {
+    return <Navigate to={rotaInicialPorPerfil(usuario.perfil)} replace />;
+  }
+
+  return <Navigate to="/login" replace />;
+}
 
 export function App() {
   return (
@@ -22,6 +32,7 @@ export function App() {
       >
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<RedirecionamentoInicial />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
@@ -45,7 +56,7 @@ export function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<RedirecionamentoInicial />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -12,6 +12,7 @@ import {
 } from '../../../core/ports/in';
 import { PerfilUsuario } from '../../../core/domain/entities/Usuario';
 import { DomainError } from '../../../core/domain/errors/DomainError';
+import { obterSolicitanteAutenticado } from './AuthMiddleware';
 
 /**
  * Adaptador de Entrada REST (Driving Adapter) para Gestão Acadêmica:
@@ -30,7 +31,8 @@ export class AcademicoController {
 
   public postUsuario = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const resultado = await this.cadastrarUsuario.executar(req.body);
+      const solicitante = obterSolicitanteAutenticado(req);
+      const resultado = await this.cadastrarUsuario.executar(req.body, solicitante);
       res.status(201).json(resultado);
     } catch (err) {
       next(err);
@@ -39,8 +41,9 @@ export class AcademicoController {
 
   public getUsuarios = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const solicitante = obterSolicitanteAutenticado(req);
       const perfil = req.query.perfil as PerfilUsuario | undefined;
-      const resultado = await this.listarUsuarios.executar(perfil);
+      const resultado = await this.listarUsuarios.executar(perfil, solicitante);
       res.status(200).json(resultado);
     } catch (err) {
       next(err);
@@ -49,6 +52,7 @@ export class AcademicoController {
 
   public postTurma = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const solicitante = obterSolicitanteAutenticado(req);
       const body = req.body as Partial<CriarTurmaInput> | undefined;
       if (!body || typeof body !== 'object') {
         throw new DomainError(
@@ -57,12 +61,15 @@ export class AcademicoController {
         );
       }
 
-      const resultado = await this.criarTurma.executar({
-        codigo: typeof body.codigo === 'string' ? body.codigo : '',
-        disciplina: typeof body.disciplina === 'string' ? body.disciplina : '',
-        periodoLetivo: typeof body.periodoLetivo === 'string' ? body.periodoLetivo : '',
-        professorId: typeof body.professorId === 'string' ? body.professorId : '',
-      });
+      const resultado = await this.criarTurma.executar(
+        {
+          codigo: typeof body.codigo === 'string' ? body.codigo : '',
+          disciplina: typeof body.disciplina === 'string' ? body.disciplina : '',
+          periodoLetivo: typeof body.periodoLetivo === 'string' ? body.periodoLetivo : '',
+          professorId: typeof body.professorId === 'string' ? body.professorId : '',
+        },
+        solicitante,
+      );
 
       res.status(201).json(resultado);
     } catch (err) {
@@ -72,9 +79,10 @@ export class AcademicoController {
 
   public getTurmas = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const solicitante = obterSolicitanteAutenticado(req);
       const resultado = await this.consultarTurmas.executar({
-        solicitanteId: req.usuario!.sub,
-        perfil: req.usuario!.perfil,
+        solicitanteId: solicitante.id,
+        perfil: solicitante.perfil,
       });
       res.status(200).json(resultado);
     } catch (err) {
@@ -88,7 +96,8 @@ export class AcademicoController {
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const resultado = await this.listarTurmasProfessor.executar(req.usuario!.sub);
+      const solicitante = obterSolicitanteAutenticado(req);
+      const resultado = await this.listarTurmasProfessor.executar(solicitante.id, solicitante);
       res.status(200).json(resultado);
     } catch (err) {
       next(err);
@@ -97,15 +106,19 @@ export class AcademicoController {
 
   public postMatricula = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const solicitante = obterSolicitanteAutenticado(req);
       const body = req.body as Partial<MatricularAlunoInput> | undefined;
       if (!body || typeof body !== 'object') {
         throw new DomainError('Informe alunoId e turmaId para efetivar a matrícula.');
       }
 
-      const resultado = await this.matricularAluno.executar({
-        alunoId: typeof body.alunoId === 'string' ? body.alunoId : '',
-        turmaId: typeof body.turmaId === 'string' ? body.turmaId : '',
-      });
+      const resultado = await this.matricularAluno.executar(
+        {
+          alunoId: typeof body.alunoId === 'string' ? body.alunoId : '',
+          turmaId: typeof body.turmaId === 'string' ? body.turmaId : '',
+        },
+        solicitante,
+      );
       res.status(201).json(resultado);
     } catch (err) {
       next(err);
@@ -113,12 +126,13 @@ export class AcademicoController {
   };
 
   public getMatriculas = async (
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const resultado = await this.listarMatriculas.executar();
+      const solicitante = obterSolicitanteAutenticado(req);
+      const resultado = await this.listarMatriculas.executar(solicitante);
       res.status(200).json(resultado);
     } catch (err) {
       next(err);

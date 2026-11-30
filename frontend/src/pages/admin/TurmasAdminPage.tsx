@@ -1,12 +1,16 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { Button } from '../../components/ui/Button';
 import { MaterialIcon } from '../../components/ui/MaterialIcon';
 import { TextField } from '../../components/ui/TextField';
-import { criarTurma, listarTurmas, listarUsuarios } from '../../services/turmaService';
+import { useAuth } from '../../contexts/AuthContext';
+import { criarTurma, listarTurmas } from '../../services/turmaService';
+import { listarUsuarios } from '../../services/usuarioService';
 import { TurmaResumo, UsuarioResumo } from '../../types';
 
 export function TurmasAdminPage() {
+  const { possuiPerfil } = useAuth();
+  const podeGerenciarTurmas = possuiPerfil('ADMIN');
   const [codigo, setCodigo] = useState('');
   const [disciplina, setDisciplina] = useState('');
   const [periodoLetivo, setPeriodoLetivo] = useState('2026.2');
@@ -14,13 +18,21 @@ export function TurmasAdminPage() {
 
   const [professores, setProfessores] = useState<UsuarioResumo[]>([]);
   const [turmas, setTurmas] = useState<TurmaResumo[]>([]);
+  const [buscaTurma, setBuscaTurma] = useState('');
   const [carregandoDados, setCarregandoDados] = useState(true);
   const [salvando, setSalvando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erroFormulario, setErroFormulario] = useState<string | null>(null);
+  const [erroListagem, setErroListagem] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
 
   const carregarDadosIniciais = useCallback(async () => {
+    if (!podeGerenciarTurmas) {
+      setCarregandoDados(false);
+      setErroListagem('Acesso negado: apenas administradores podem gerenciar turmas.');
+      return;
+    }
     setCarregandoDados(true);
+    setErroListagem(null);
     try {
       const [listaProfessores, listaTurmas] = await Promise.all([
         listarUsuarios('PROFESSOR'),
@@ -30,7 +42,7 @@ export function TurmasAdminPage() {
       setTurmas(listaTurmas);
       setProfessorId((atual) => atual || listaProfessores[0]?.id || '');
     } catch (err) {
-      setErro(
+      setErroListagem(
         err instanceof Error
           ? err.message
           : 'Não foi possível carregar professores e turmas.',
@@ -38,16 +50,48 @@ export function TurmasAdminPage() {
     } finally {
       setCarregandoDados(false);
     }
-  }, []);
+  }, [podeGerenciarTurmas]);
 
   useEffect(() => {
     void carregarDadosIniciais();
   }, [carregarDadosIniciais]);
 
+  const obterRotuloProfessor = useCallback(
+    (turma: TurmaResumo): string => {
+      if (turma.professorNome) {
+        return turma.professorNome;
+      }
+      const encontrado = professores.find((p) => p.id === turma.professorId);
+      return encontrado ? encontrado.nome : turma.professorId;
+    },
+    [professores],
+  );
+
+  const turmasFiltradas = useMemo(() => {
+    const termo = buscaTurma.trim().toLocaleLowerCase('pt-BR');
+    if (!termo) {
+      return turmas;
+    }
+    return turmas.filter((turma) => {
+      const professor = obterRotuloProfessor(turma).toLocaleLowerCase('pt-BR');
+      return (
+        turma.codigo.toLocaleLowerCase('pt-BR').includes(termo) ||
+        turma.disciplina.toLocaleLowerCase('pt-BR').includes(termo) ||
+        turma.periodoLetivo.toLocaleLowerCase('pt-BR').includes(termo) ||
+        professor.includes(termo)
+      );
+    });
+  }, [buscaTurma, obterRotuloProfessor, turmas]);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setErro(null);
+    setErroFormulario(null);
     setSucesso(null);
+
+    if (!podeGerenciarTurmas) {
+      setErroFormulario('Acesso negado: apenas administradores podem criar turmas.');
+      return;
+    }
 
     const codigoLimpo = codigo.trim().toUpperCase();
     const disciplinaLimpa = disciplina.trim();
@@ -55,19 +99,19 @@ export function TurmasAdminPage() {
     const profLimpo = professorId.trim();
 
     if (!codigoLimpo) {
-      setErro('O código identificador da turma é obrigatório.');
+      setErroFormulario('O código identificador da turma é obrigatório.');
       return;
     }
     if (!disciplinaLimpa) {
-      setErro('O nome da disciplina é obrigatório.');
+      setErroFormulario('O nome da disciplina é obrigatório.');
       return;
     }
     if (!periodoLimpo) {
-      setErro('O período letivo é obrigatório.');
+      setErroFormulario('O período letivo é obrigatório.');
       return;
     }
     if (!profLimpo) {
-      setErro('Selecione um professor titular responsável pela turma.');
+      setErroFormulario('Selecione um professor titular responsável pela turma.');
       return;
     }
 
@@ -87,7 +131,7 @@ export function TurmasAdminPage() {
         `Turma ${novaTurma.codigo} (${novaTurma.disciplina} — ${novaTurma.periodoLetivo}) criada com sucesso.`,
       );
     } catch (err) {
-      setErro(
+      setErroFormulario(
         err instanceof Error
           ? err.message
           : 'Não foi possível criar a turma.',
@@ -95,14 +139,6 @@ export function TurmasAdminPage() {
     } finally {
       setSalvando(false);
     }
-  }
-
-  function obterRotuloProfessor(turma: TurmaResumo): string {
-    if (turma.professorNome) {
-      return turma.professorNome;
-    }
-    const encontrado = professores.find((p) => p.id === turma.professorId);
-    return encontrado ? encontrado.nome : turma.professorId;
   }
 
   return (
@@ -116,7 +152,6 @@ export function TurmasAdminPage() {
       </header>
 
       <div className="admin-split-grid">
-        {/* Formulário de Criação de Turma — RF04 (POST /turmas) */}
         <div className="panel">
           <div className="panel-header">
             <div>
@@ -128,7 +163,7 @@ export function TurmasAdminPage() {
             </div>
           </div>
 
-          {erro && <AlertBanner message={erro} variant="error" />}
+          {erroFormulario && <AlertBanner message={erroFormulario} variant="error" />}
           {sucesso && <AlertBanner message={sucesso} variant="success" />}
 
           <form onSubmit={handleSubmit} noValidate>
@@ -220,7 +255,6 @@ export function TurmasAdminPage() {
           </form>
         </div>
 
-        {/* Listagem de Turmas Cadastradas */}
         <div className="panel">
           <div className="panel-header">
             <div>
@@ -232,20 +266,53 @@ export function TurmasAdminPage() {
                 Relação de turmas ativas e seus respectivos professores titulares.
               </p>
             </div>
-            <span className="badge-count">
-              {turmas.length} {turmas.length === 1 ? 'turma' : 'turmas'}
-            </span>
+            <div className="panel-actions">
+              <span className="badge-count">
+                {turmasFiltradas.length}{' '}
+                {turmasFiltradas.length === 1 ? 'turma' : 'turmas'}
+              </span>
+              <Button
+                type="button"
+                variant="secondary"
+                icon="refresh"
+                onClick={() => void carregarDadosIniciais()}
+                disabled={carregandoDados}
+              >
+                Atualizar
+              </Button>
+            </div>
           </div>
+
+          <TextField
+            id="buscaTurma"
+            name="buscaTurma"
+            label="Buscar turma"
+            icon="search"
+            type="search"
+            placeholder="Código, disciplina, período ou professor"
+            value={buscaTurma}
+            onChange={(e) => setBuscaTurma(e.target.value)}
+          />
+
+          {erroListagem && <AlertBanner message={erroListagem} variant="error" />}
 
           {carregandoDados ? (
             <div className="empty-state">
               <p>Carregando turmas cadastradas...</p>
             </div>
-          ) : turmas.length === 0 ? (
+          ) : erroListagem ? null : turmasFiltradas.length === 0 ? (
             <div className="empty-state">
               <MaterialIcon name="class" className="field-icon" />
-              <p>Nenhuma turma cadastrada até o momento.</p>
-              <p>Utilize o formulário ao lado para criar a primeira turma.</p>
+              <p>
+                {buscaTurma.trim()
+                  ? 'Nenhuma turma encontrada para o filtro informado.'
+                  : 'Nenhuma turma cadastrada até o momento.'}
+              </p>
+              <p>
+                {buscaTurma.trim()
+                  ? 'Ajuste o termo de busca para visualizar outras turmas.'
+                  : 'Utilize o formulário ao lado para criar a primeira turma.'}
+              </p>
             </div>
           ) : (
             <div className="data-table-wrapper">
@@ -259,7 +326,7 @@ export function TurmasAdminPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {turmas.map((turma) => (
+                  {turmasFiltradas.map((turma) => (
                     <tr key={turma.id}>
                       <td>
                         <span className="meta-code">{turma.codigo}</span>
