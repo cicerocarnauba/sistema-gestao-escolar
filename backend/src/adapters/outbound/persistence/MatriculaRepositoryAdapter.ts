@@ -77,6 +77,34 @@ export class MatriculaRepositoryAdapter implements MatriculaRepoPort {
     throw new Error('Nenhum driver de banco de dados está disponível para salvar a matrícula.');
   }
 
+  async atualizar(matricula: Matricula): Promise<void> {
+    const ativaInt = matricula.ativa ? 1 : 0;
+    const criadaEmIso = matricula.criadaEm.toISOString();
+
+    if (this.db.driver === 'postgres' && this.db.pgPool) {
+      await this.db.pgPool.query(
+        `UPDATE matriculas
+         SET ativa = $1, criada_em = $2
+         WHERE id = $3`,
+        [ativaInt, criadaEmIso, matricula.id],
+      );
+      return;
+    }
+
+    if (this.db.sqlite) {
+      this.db.sqlite
+        .prepare(
+          `UPDATE matriculas
+           SET ativa = ?, criada_em = ?
+           WHERE id = ?`,
+        )
+        .run(ativaInt, criadaEmIso, matricula.id);
+      return;
+    }
+
+    throw new Error('Nenhum driver de banco de dados está disponível para atualizar a matrícula.');
+  }
+
   async buscarPorAlunoETurma(alunoId: string, turmaId: string): Promise<Matricula | null> {
     if (this.db.driver === 'postgres' && this.db.pgPool) {
       const { rows } = await this.db.pgPool.query<MatriculaRow>(

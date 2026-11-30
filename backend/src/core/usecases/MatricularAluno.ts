@@ -55,38 +55,40 @@ export class MatricularAlunoUseCase implements MatricularAlunoPort {
     }
 
     const matriculasAtivas = matriculasDoAluno.filter((matricula) => matricula.ativa);
-    const turmasMatriculadas = await Promise.all(
-      matriculasAtivas.map(async (matricula) => {
-        const turmaMatriculada = await this.turmaRepo.buscarPorId(matricula.turmaId);
+    if (matriculasAtivas.length > 0) {
+      const todasTurmas = await this.turmaRepo.listarTodas();
+      const turmasPorId = new Map(todasTurmas.map((item) => [item.id, item]));
+
+      for (const matriculaExistente of matriculasAtivas) {
+        const turmaMatriculada = turmasPorId.get(matriculaExistente.turmaId);
         if (!turmaMatriculada) {
           throw new DomainError(
             'Não foi possível validar uma matrícula existente: turma não encontrada.',
             'NOT_FOUND',
           );
         }
-        return turmaMatriculada;
-      }),
-    );
-
-    if (
-      turmasMatriculadas.some(
-        (turmaMatriculada) =>
+        if (
           turmaMatriculada.codigo === turma.codigo &&
-          turmaMatriculada.periodoLetivo === turma.periodoLetivo,
-      )
-    ) {
-      throw new DomainError(MENSAGEM_CONFLITO_RN03, 'CONFLICT');
+          turmaMatriculada.periodoLetivo === turma.periodoLetivo
+        ) {
+          throw new DomainError(MENSAGEM_CONFLITO_RN03, 'CONFLICT');
+        }
+      }
     }
 
     const matricula = new Matricula({
-      id: crypto.randomUUID(),
+      id: matriculaNaTurma ? matriculaNaTurma.id : crypto.randomUUID(),
       alunoId,
       turmaId,
       ativa: true,
       criadaEm: new Date().toISOString(),
     });
 
-    await this.matriculaRepo.salvar(matricula);
+    if (matriculaNaTurma) {
+      await this.matriculaRepo.atualizar(matricula);
+    } else {
+      await this.matriculaRepo.salvar(matricula);
+    }
 
     return {
       id: matricula.id,
