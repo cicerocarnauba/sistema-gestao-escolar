@@ -2,11 +2,11 @@ import cors from 'cors';
 import express, { Express } from 'express';
 import { DatabaseClient } from '../adapters/outbound/persistence/database';
 import {
-  SqlMatriculaRepository,
   SqlNotaRepository,
   TurmaRepositoryAdapter,
   UsuarioRepositoryAdapter,
 } from '../adapters/outbound/persistence/repositories';
+import { MatriculaRepositoryAdapter } from '../adapters/outbound/persistence/MatriculaRepositoryAdapter';
 import { JwtBcryptAuthAdapter } from '../adapters/outbound/auth/JwtBcryptAuthAdapter';
 import {
   AutenticarUsuarioUseCase,
@@ -15,6 +15,7 @@ import {
   ConsultarTurmasUseCase,
   CriarTurmaUseCase,
   LancarNotaUseCase,
+  ListarMatriculasUseCase,
   ListarUsuariosUseCase,
   ListarTurmasProfessorUseCase,
   MatricularAlunoUseCase,
@@ -32,10 +33,10 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
   const authService = new JwtBcryptAuthAdapter();
   const usuarioRepo = new UsuarioRepositoryAdapter(db);
   const turmaRepo = new TurmaRepositoryAdapter(db);
-  const matriculaRepo = new SqlMatriculaRepository(db);
+  const matriculaRepo = new MatriculaRepositoryAdapter(db);
   const notaRepo = new SqlNotaRepository(db);
 
-  await garantirUsuariosIniciaisDev(usuarioRepo, authService);
+  await garantirUsuariosIniciaisDev(usuarioRepo, authService, turmaRepo);
 
   const autenticarUsuario = new AutenticarUsuarioUseCase(usuarioRepo, authService);
   const validarToken = new ValidarTokenUseCase(authService);
@@ -48,7 +49,8 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
     matriculaRepo,
     usuarioRepo,
   );
-  const matricularAluno = new MatricularAlunoUseCase(matriculaRepo, turmaRepo, usuarioRepo);
+  const matricularAluno = new MatricularAlunoUseCase(usuarioRepo, turmaRepo, matriculaRepo);
+  const listarMatriculas = new ListarMatriculasUseCase(matriculaRepo, turmaRepo, usuarioRepo);
   const lancarNota = new LancarNotaUseCase(notaRepo, turmaRepo, matriculaRepo);
   const consultarBoletim = new ConsultarBoletimUseCase(turmaRepo, notaRepo);
 
@@ -75,6 +77,7 @@ export async function criarAplicacao(): Promise<{ app: Express; db: DatabaseClie
       consultarTurmas,
       listarTurmasProfessor,
       matricularAluno,
+      listarMatriculas,
       lancarNota,
       consultarBoletim,
     }),

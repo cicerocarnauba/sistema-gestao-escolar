@@ -4,8 +4,10 @@ import {
   ConsultarTurmasPort,
   CriarTurmaInput,
   CriarTurmaPort,
+  ListarMatriculasPort,
   ListarTurmasProfessorPort,
   ListarUsuariosPort,
+  MatricularAlunoInput,
   MatricularAlunoPort,
 } from '../../../core/ports/in';
 import { PerfilUsuario } from '../../../core/domain/entities/Usuario';
@@ -23,6 +25,7 @@ export class AcademicoController {
     private readonly consultarTurmas: ConsultarTurmasPort,
     private readonly listarTurmasProfessor: ListarTurmasProfessorPort,
     private readonly matricularAluno: MatricularAlunoPort,
+    private readonly listarMatriculas: ListarMatriculasPort,
   ) {}
 
   public postUsuario = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -94,8 +97,29 @@ export class AcademicoController {
 
   public postMatricula = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const resultado = await this.matricularAluno.executar(req.body);
+      const body = req.body as Partial<MatricularAlunoInput> | undefined;
+      if (!body || typeof body !== 'object') {
+        throw new DomainError('Informe alunoId e turmaId para efetivar a matrícula.');
+      }
+
+      const resultado = await this.matricularAluno.executar({
+        alunoId: typeof body.alunoId === 'string' ? body.alunoId : '',
+        turmaId: typeof body.turmaId === 'string' ? body.turmaId : '',
+      });
       res.status(201).json(resultado);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public getMatriculas = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const resultado = await this.listarMatriculas.executar();
+      res.status(200).json(resultado);
     } catch (err) {
       next(err);
     }

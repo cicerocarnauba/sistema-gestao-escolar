@@ -3,6 +3,7 @@ import { DomainError, DomainErrorCode } from '../../../core/domain/errors/Domain
 
 const HTTP_STATUS_BY_CODE: Record<DomainErrorCode, number> = {
   VALIDATION_ERROR: 400,
+  UNPROCESSABLE_ENTITY: 422,
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
