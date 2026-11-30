@@ -20,7 +20,6 @@ build/
 !README.md
 docs/*
 !docs/*.dsl
-!docs/*.mmd
 !docs/code/
 !docs/img/
 
