@@ -1,20 +1,26 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { PerfilUsuario } from '../types';
+import { EstadoRotaProtegida, PerfilUsuario } from '../types';
 
 interface ProtectedRouteProps {
   perfisPermitidos?: PerfilUsuario[];
 }
 
 export function ProtectedRoute({ perfisPermitidos }: ProtectedRouteProps) {
-  const { usuario, autenticado, rotaInicialPorPerfil } = useAuth();
+  const { usuario, autenticado, possuiPerfil, rotaInicialPorPerfil } = useAuth();
+  const location = useLocation();
 
   if (!autenticado || !usuario) {
-    return <Navigate to="/login" replace />;
+    const estado: EstadoRotaProtegida = { from: location.pathname };
+    return <Navigate to="/login" replace state={estado} />;
   }
 
-  if (perfisPermitidos && !perfisPermitidos.includes(usuario.perfil)) {
-    return <Navigate to={rotaInicialPorPerfil(usuario.perfil)} replace />;
+  if (perfisPermitidos && !possuiPerfil(...perfisPermitidos)) {
+    const estado: EstadoRotaProtegida = {
+      acessoNegado: true,
+      rotaTentada: location.pathname,
+    };
+    return <Navigate to={rotaInicialPorPerfil(usuario.perfil)} replace state={estado} />;
   }
 
   return <Outlet />;

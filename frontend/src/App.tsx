@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AppLayout } from './components/AppLayout';
 import { LoginPage } from './pages/LoginPage';
@@ -10,6 +10,16 @@ import { TurmasProfessorPage } from './pages/professor/TurmasProfessorPage';
 import { NotasProfessorPage } from './pages/professor/NotasProfessorPage';
 import { TurmasAlunoPage } from './pages/aluno/TurmasAlunoPage';
 import { BoletimPage } from './pages/aluno/BoletimPage';
+
+function RedirecionamentoInicial() {
+  const { autenticado, usuario, rotaInicialPorPerfil } = useAuth();
+
+  if (autenticado && usuario) {
+    return <Navigate to={rotaInicialPorPerfil(usuario.perfil)} replace />;
+  }
+
+  return <Navigate to="/login" replace />;
+}
 
 export function App() {
   return (
@@ -22,23 +32,21 @@ export function App() {
       >
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<RedirecionamentoInicial />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
-              {/* Rotas do Administrador */}
               <Route element={<ProtectedRoute perfisPermitidos={['ADMIN']} />}>
                 <Route path="/admin/usuarios" element={<UsuariosPage />} />
                 <Route path="/admin/turmas" element={<TurmasAdminPage />} />
                 <Route path="/admin/matriculas" element={<MatriculasPage />} />
               </Route>
 
-              {/* Rotas do Professor */}
               <Route element={<ProtectedRoute perfisPermitidos={['PROFESSOR']} />}>
                 <Route path="/professor/turmas" element={<TurmasProfessorPage />} />
                 <Route path="/professor/notas" element={<NotasProfessorPage />} />
               </Route>
 
-              {/* Rotas do Aluno */}
               <Route element={<ProtectedRoute perfisPermitidos={['ALUNO']} />}>
                 <Route path="/aluno/turmas" element={<TurmasAlunoPage />} />
                 <Route path="/aluno/boletim" element={<BoletimPage />} />
@@ -46,7 +54,7 @@ export function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<RedirecionamentoInicial />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

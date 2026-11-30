@@ -1,16 +1,16 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { PerfilUsuario } from '../../types';
 import { BrandMark } from '../ui/BrandMark';
 import { Button } from '../ui/Button';
 
-interface ItemMenu {
+export interface ItemMenu {
   rotulo: string;
   caminho: string;
   perfis: PerfilUsuario[];
 }
 
-const ITENS_MENU: ItemMenu[] = [
+export const ITENS_MENU: ItemMenu[] = [
   { rotulo: 'Usuários', caminho: '/admin/usuarios', perfis: ['ADMIN'] },
   { rotulo: 'Turmas', caminho: '/admin/turmas', perfis: ['ADMIN'] },
   { rotulo: 'Matrículas', caminho: '/admin/matriculas', perfis: ['ADMIN'] },
@@ -20,13 +20,24 @@ const ITENS_MENU: ItemMenu[] = [
   { rotulo: 'Boletim', caminho: '/aluno/boletim', perfis: ['ALUNO'] },
 ];
 
+const ROTULO_PERFIL: Record<PerfilUsuario, string> = {
+  ADMIN: 'Administrador',
+  PROFESSOR: 'Professor',
+  ALUNO: 'Aluno',
+};
+
+export function obterItensMenuPorPerfil(perfil?: PerfilUsuario | null): ItemMenu[] {
+  if (!perfil) {
+    return [];
+  }
+  return ITENS_MENU.filter((item) => item.perfis.includes(perfil));
+}
+
 export function Topbar() {
-  const { usuario, encerrarSessao } = useAuth();
+  const { usuario, possuiPerfil, encerrarSessao, rotaInicialPorPerfil } = useAuth();
   const navigate = useNavigate();
 
-  const itensVisiveis = ITENS_MENU.filter(
-    (item) => usuario && item.perfis.includes(usuario.perfil),
-  );
+  const itensVisiveis = ITENS_MENU.filter((item) => possuiPerfil(...item.perfis));
 
   function handleLogout() {
     encerrarSessao();
@@ -37,7 +48,12 @@ export function Topbar() {
     <header className="topbar">
       <div className="topbar-inner">
         <div className="topbar-left">
-          <BrandMark label="Gestão Escolar" size="sm" />
+          <Link
+            to={usuario ? rotaInicialPorPerfil(usuario.perfil) : '/login'}
+            className="brand-link"
+          >
+            <BrandMark label="Gestão Escolar" size="sm" />
+          </Link>
 
           <nav className="topbar-nav" aria-label="Navegação principal">
             {itensVisiveis.map((item) => (
@@ -56,7 +72,10 @@ export function Topbar() {
 
         {usuario && (
           <div className="topbar-user">
-            <span className="user-name">{usuario.nome}</span>
+            <div className="user-identity">
+              <span className="user-name">{usuario.nome}</span>
+              <span className="user-role-badge">{ROTULO_PERFIL[usuario.perfil]}</span>
+            </div>
             <Button
               type="button"
               variant="ghost"

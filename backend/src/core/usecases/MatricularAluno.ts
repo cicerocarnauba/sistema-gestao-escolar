@@ -1,10 +1,12 @@
 import crypto from 'node:crypto';
 import { Matricula } from '../domain/entities/Matricula';
 import { DomainError } from '../domain/errors/DomainError';
+import { validarSolicitante } from '../domain/services/AutorizacaoService';
 import {
   MatricularAlunoInput,
   MatricularAlunoPort,
   MatriculaOutput,
+  SolicitanteAutenticado,
 } from '../ports/in';
 import { MatriculaRepoPort, TurmaRepoPort, UsuarioRepoPort } from '../ports/out';
 
@@ -18,7 +20,11 @@ export class MatricularAlunoUseCase implements MatricularAlunoPort {
     private readonly matriculaRepo: MatriculaRepoPort,
   ) {}
 
-  async executar(input: MatricularAlunoInput): Promise<MatriculaOutput> {
+  async executar(
+    input: MatricularAlunoInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<MatriculaOutput> {
+    validarSolicitante(solicitante, ['ADMIN']);
     const alunoId = typeof input?.alunoId === 'string' ? input.alunoId.trim() : '';
     const turmaId = typeof input?.turmaId === 'string' ? input.turmaId.trim() : '';
 

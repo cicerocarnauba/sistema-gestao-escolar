@@ -3,10 +3,13 @@ import { AlertBanner } from '../../components/ui/AlertBanner';
 import { Button } from '../../components/ui/Button';
 import { MaterialIcon } from '../../components/ui/MaterialIcon';
 import { TextField } from '../../components/ui/TextField';
+import { useAuth } from '../../contexts/AuthContext';
 import { criarTurma, listarTurmas, listarUsuarios } from '../../services/turmaService';
 import { TurmaResumo, UsuarioResumo } from '../../types';
 
 export function TurmasAdminPage() {
+  const { possuiPerfil } = useAuth();
+  const podeGerenciarTurmas = possuiPerfil('ADMIN');
   const [codigo, setCodigo] = useState('');
   const [disciplina, setDisciplina] = useState('');
   const [periodoLetivo, setPeriodoLetivo] = useState('2026.2');
@@ -20,6 +23,11 @@ export function TurmasAdminPage() {
   const [sucesso, setSucesso] = useState<string | null>(null);
 
   const carregarDadosIniciais = useCallback(async () => {
+    if (!podeGerenciarTurmas) {
+      setCarregandoDados(false);
+      setErro('Acesso negado: apenas administradores podem gerenciar turmas.');
+      return;
+    }
     setCarregandoDados(true);
     try {
       const [listaProfessores, listaTurmas] = await Promise.all([
@@ -38,7 +46,7 @@ export function TurmasAdminPage() {
     } finally {
       setCarregandoDados(false);
     }
-  }, []);
+  }, [podeGerenciarTurmas]);
 
   useEffect(() => {
     void carregarDadosIniciais();
@@ -48,6 +56,11 @@ export function TurmasAdminPage() {
     e.preventDefault();
     setErro(null);
     setSucesso(null);
+
+    if (!podeGerenciarTurmas) {
+      setErro('Acesso negado: apenas administradores podem criar turmas.');
+      return;
+    }
 
     const codigoLimpo = codigo.trim().toUpperCase();
     const disciplinaLimpa = disciplina.trim();

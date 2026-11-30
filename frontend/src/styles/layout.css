@@ -66,10 +66,38 @@
   flex-shrink: 0;
 }
 
+.brand-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.user-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .user-name {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink-primary);
+}
+
+.user-role-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--cobalt-tint);
+  color: var(--cobalt-primary);
+  border: 1px solid var(--cobalt-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.rbac-alert-wrapper {
+  margin-bottom: 20px;
 }
 
 .main-container {

@@ -29,6 +29,9 @@ export class Usuario {
     if (!props.matricula.trim()) {
       throw new DomainError('A matrícula/documento é obrigatória.');
     }
+    if (!['ADMIN', 'PROFESSOR', 'ALUNO'].includes(props.perfil)) {
+      throw new DomainError('Perfil de usuário inválido.');
+    }
 
     this.id = props.id;
     this.nome = props.nome.trim();
@@ -40,6 +43,10 @@ export class Usuario {
 
   public possuiPerfil(perfil: PerfilUsuario): boolean {
     return this.perfil === perfil;
+  }
+
+  public possuiAlgumPerfil(perfis: readonly PerfilUsuario[]): boolean {
+    return perfis.includes(this.perfil);
   }
 }
 

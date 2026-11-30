@@ -1,7 +1,13 @@
 import crypto from 'node:crypto';
 import { Turma } from '../domain/entities/Turma';
 import { DomainError } from '../domain/errors/DomainError';
-import { CriarTurmaInput, CriarTurmaPort, TurmaResumoOutput } from '../ports/in';
+import { validarSolicitante } from '../domain/services/AutorizacaoService';
+import {
+  CriarTurmaInput,
+  CriarTurmaPort,
+  SolicitanteAutenticado,
+  TurmaResumoOutput,
+} from '../ports/in';
 import { TurmaRepoPort, UsuarioRepoPort } from '../ports/out';
 
 /**
@@ -15,7 +21,11 @@ export class CriarTurmaUseCase implements CriarTurmaPort {
     private readonly usuarioRepo: UsuarioRepoPort,
   ) {}
 
-  async executar(input: CriarTurmaInput): Promise<TurmaResumoOutput> {
+  async executar(
+    input: CriarTurmaInput,
+    solicitante: SolicitanteAutenticado,
+  ): Promise<TurmaResumoOutput> {
+    validarSolicitante(solicitante, ['ADMIN']);
     const codigo = typeof input?.codigo === 'string' ? input.codigo.trim().toUpperCase() : '';
     const disciplina = typeof input?.disciplina === 'string' ? input.disciplina.trim() : '';
     const periodoLetivo = typeof input?.periodoLetivo === 'string' ? input.periodoLetivo.trim() : '';

@@ -1,5 +1,10 @@
 import { DomainError } from '../domain/errors/DomainError';
-import { ListarMatriculasPort, MatriculaDetalhadaOutput } from '../ports/in';
+import { validarSolicitante } from '../domain/services/AutorizacaoService';
+import {
+  ListarMatriculasPort,
+  MatriculaDetalhadaOutput,
+  SolicitanteAutenticado,
+} from '../ports/in';
 import { MatriculaRepoPort, TurmaRepoPort, UsuarioRepoPort } from '../ports/out';
 
 export class ListarMatriculasUseCase implements ListarMatriculasPort {
@@ -9,7 +14,8 @@ export class ListarMatriculasUseCase implements ListarMatriculasPort {
     private readonly usuarioRepo: UsuarioRepoPort,
   ) {}
 
-  async executar(): Promise<MatriculaDetalhadaOutput[]> {
+  async executar(solicitante: SolicitanteAutenticado): Promise<MatriculaDetalhadaOutput[]> {
+    validarSolicitante(solicitante, ['ADMIN']);
     const [matriculas, turmas, usuarios] = await Promise.all([
       this.matriculaRepo.listarTodas(),
       this.turmaRepo.listarTodas(),
