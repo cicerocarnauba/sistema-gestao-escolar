@@ -93,12 +93,12 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     }
 
     class Usuario {
-        - id : string
-        - nome : string
-        - email : string
-        - matricula : string
-        - senhaHash : string
-        - perfil : Perfil
+        + id : string {readOnly}
+        + nome : string {readOnly}
+        + email : string {readOnly}
+        + matricula : string {readOnly}
+        + senhaHash : string {readOnly}
+        + perfil : Perfil {readOnly}
         + possuiPerfil(perfil: Perfil) : boolean
     }
 
@@ -106,36 +106,42 @@ package "Gestão Acadêmica Core" as pkg_gestao_academica_core {
     class Professor
 
     class Turma {
-        - id : string
-        - codigo : string
-        - disciplina : string
-        - periodoLetivo : string
-        - professorId : string
+        + id : string {readOnly}
+        + codigo : string {readOnly}
+        + disciplina : string {readOnly}
+        + periodoLetivo : string {readOnly}
+        + professorId : string {readOnly}
         + professorETitular(professorId: string) : boolean
     }
 
     class Matricula {
-        - id : string
-        - alunoId : string
-        - turmaId : string
+        + id : string {readOnly}
+        + alunoId : string {readOnly}
+        + turmaId : string {readOnly}
         - ativa : boolean
-        + criadaEm : Date
+        + criadaEm : Date {readOnly}
         + estaAtiva() : boolean
         + encerrar() : void
     }
+
+    note right of ListarTurmasProfessorUseCase
+        Os casos de uso desta vista chamam validarSolicitante
+        de AutorizacaoService.ts para verificar identidade e perfil.
+        A consulta detalhada de turmas valida o professor autenticado.
+    end note
 
     Aluno --|> Usuario
     Professor --|> Usuario
     CadastrarUsuarioUseCase ..> Usuario : cria Aluno / Professor
     ListarUsuariosUseCase ..> Usuario : consulta
     CriarTurmaUseCase ..> Turma : cria e vincula titular
-    ConsultarTurmasUseCase ..> Turma : filtra por perfil (RF06, RF09)
-    ListarTurmasProfessorUseCase ..> Turma : consulta titular, alunos ativos e notas (RF07)
+    ConsultarTurmasUseCase ..> Turma : filtra por perfil
+    ListarTurmasProfessorUseCase ..> Turma : consulta titular, alunos ativos e notas
     ListarMatriculasUseCase ..> Matricula : lista matrículas e seus vínculos
-    MatricularAlunoUseCase ..> Matricula : garante unicidade (RN03)
-    Turma "*" --> "1" Usuario : tem titular (PROFESSOR)
-    Matricula "*" --> "1" Usuario : vincula (ALUNO)
-    Matricula "*" --> "1" Turma : vincula
+    MatricularAlunoUseCase ..> Matricula : garante unicidade
+    Turma "*" --> "1" Usuario : titular via professorId (PROFESSOR)
+    Matricula "*" --> "1" Usuario : vínculo via alunoId (ALUNO)
+    Matricula "*" --> "1" Turma : vínculo via turmaId
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - Gestão Acadêmica Core</b></size>

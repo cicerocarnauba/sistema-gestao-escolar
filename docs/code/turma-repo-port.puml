@@ -30,11 +30,11 @@ package "TurmaRepoPort" as pkg_turma_repo_port {
     }
 
     class Turma {
-        - id : string
-        - codigo : string
-        - disciplina : string
-        - periodoLetivo : string
-        - professorId : string
+        + id : string {readOnly}
+        + codigo : string {readOnly}
+        + disciplina : string {readOnly}
+        + periodoLetivo : string {readOnly}
+        + professorId : string {readOnly}
     }
 
     TurmaRepoPort ..> Turma : persiste e consulta

@@ -129,7 +129,7 @@ No C3, as setas das portas de saída para os adaptadores mostram a ligação em 
 
 #### C4 — Diagrama de Código (`Security & Auth Core`)
 
-Exemplo em destaque (componente do núcleo responsável por RF01/RF02):
+A vista abaixo detalha a autenticação e a autorização no núcleo.
 
 [![C4 — Security & Auth Core](docs/img/code/security-auth-core.svg)](docs/img/code/security-auth-core.svg)
 

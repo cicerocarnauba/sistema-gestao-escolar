@@ -27,12 +27,12 @@ package "UsuarioRepoPort" as pkg_usuario_repo_port {
     }
 
     class Usuario {
-        - id : string
-        - nome : string
-        - email : string
-        - matricula : string
-        - senhaHash : string
-        - perfil : Perfil
+        + id : string {readOnly}
+        + nome : string {readOnly}
+        + email : string {readOnly}
+        + matricula : string {readOnly}
+        + senhaHash : string {readOnly}
+        + perfil : Perfil {readOnly}
         + possuiPerfil(perfil: Perfil) : boolean
     }
 

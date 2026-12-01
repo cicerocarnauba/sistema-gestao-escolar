@@ -29,11 +29,13 @@ package "NotaRepoPort" as pkg_nota_repo_port {
     }
 
     class Nota {
-        - id : string
-        - alunoId : string
-        - turmaId : string
-        - avaliacao : string
-        - valor : number
+        + id : string {readOnly}
+        + alunoId : string {readOnly}
+        + turmaId : string {readOnly}
+        - _avaliacao : string
+        - _valor : number
+        + avaliacao : string <<get>>
+        + valor : number <<get>>
         + atualizarValor(novoValor: number) : void
         + {static} validarValor(valor: number) : void
     }

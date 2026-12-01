@@ -38,6 +38,19 @@ package "Security & Auth Core" as pkg_security_auth_core {
         + executar(token: string) : TokenPayload
     }
 
+    class "AutorizacaoService.ts" as AutorizacaoService <<module>> {
+        + ehPerfilValido(perfil: unknown) : perfil is Perfil
+        + validarSolicitante(solicitante: SolicitanteAutenticado | undefined | null, perfisPermitidos: readonly Perfil[]) : SolicitanteAutenticado
+    }
+
+    interface SolicitanteAutenticado {
+        + id : string
+        + perfil : Perfil
+    }
+
+    AutorizacaoService ..> SolicitanteAutenticado : valida identidade e perfil
+    ValidarTokenUseCase ..> AutorizacaoService : verifica perfil do token
+
     interface AutenticarUsuarioInput {
         + identificador : string
         + senha : string
@@ -63,12 +76,12 @@ package "Security & Auth Core" as pkg_security_auth_core {
     }
 
     class Usuario {
-        - id : string
-        - nome : string
-        - email : string
-        - matricula : string
-        - senhaHash : string
-        - perfil : Perfil
+        + id : string {readOnly}
+        + nome : string {readOnly}
+        + email : string {readOnly}
+        + matricula : string {readOnly}
+        + senhaHash : string {readOnly}
+        + perfil : Perfil {readOnly}
         + possuiPerfil(perfil: Perfil) : boolean
     }
 
@@ -80,8 +93,8 @@ package "Security & Auth Core" as pkg_security_auth_core {
 
     AutenticarUsuarioUseCase ..> AutenticarUsuarioInput : recebe
     AutenticarUsuarioUseCase ..> AutenticarUsuarioOutput : produz
-    AutenticarUsuarioUseCase ..> Usuario : valida credenciais e perfil
-    ValidarTokenUseCase ..> TokenPayload : decodifica e valida (RF02)
+    AutenticarUsuarioUseCase ..> Usuario : verifica a senha e lê o perfil
+    ValidarTokenUseCase ..> TokenPayload : valida o payload recebido
     TokenPayload --> Perfil : contém
     Usuario --> Perfil : possui
 }

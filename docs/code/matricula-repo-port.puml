@@ -29,11 +29,11 @@ package "MatriculaRepoPort" as pkg_matricula_repo_port {
     }
 
     class Matricula {
-        - id : string
-        - alunoId : string
-        - turmaId : string
+        + id : string {readOnly}
+        + alunoId : string {readOnly}
+        + turmaId : string {readOnly}
         - ativa : boolean
-        + criadaEm : Date
+        + criadaEm : Date {readOnly}
         + estaAtiva() : boolean
         + encerrar() : void
     }

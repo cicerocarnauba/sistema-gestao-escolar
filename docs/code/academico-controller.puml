@@ -91,15 +91,15 @@ package "AcademicoController" as pkg_academico_controller {
         + matricula : string
     }
 
-    AcademicoController ..> CadastrarUsuarioPort : POST /usuarios (RF03)
-    AcademicoController ..> ListarUsuariosPort : GET /usuarios (RF06)
-    AcademicoController ..> CriarTurmaPort : POST /turmas (RF04)
-    AcademicoController ..> ConsultarTurmasPort : GET /turmas (RF06, RF09 e resumo de RF07)
-    AcademicoController ..> ListarTurmasProfessorPort : GET /professores/me/turmas (RF07)
-    AcademicoController ..> MatricularAlunoPort : POST /matriculas (RF05)
-    AcademicoController ..> ListarMatriculasPort : GET /matriculas (RF05/RF06)
+    AcademicoController ..> CadastrarUsuarioPort : POST /usuarios
+    AcademicoController ..> ListarUsuariosPort : GET /usuarios
+    AcademicoController ..> CriarTurmaPort : POST /turmas
+    AcademicoController ..> ConsultarTurmasPort : GET /turmas conforme o perfil
+    AcademicoController ..> ListarTurmasProfessorPort : GET /professores/me/turmas
+    AcademicoController ..> MatricularAlunoPort : POST /matriculas
+    AcademicoController ..> ListarMatriculasPort : GET /matriculas
     AcademicoController ..> TurmaResumoOutput : serializa JSON
-    AcademicoController ..> TurmaProfessorOutput : serializa JSON (RF07)
+    AcademicoController ..> TurmaProfessorOutput : serializa JSON
     TurmaProfessorOutput --> "*" AlunoTurmaOutput : alunos matriculados
 }
 

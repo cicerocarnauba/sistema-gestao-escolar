@@ -48,7 +48,7 @@ package "UsuarioRepositoryAdapter" as pkg_usuario_repository_adapter {
         ~ email : string
         ~ matricula : string
         ~ senha_hash : string
-        ~ perfil : string
+        ~ perfil : Perfil
     }
 
     UsuarioRepositoryAdapter --> "1" DatabaseClient : executa SQL

@@ -51,11 +51,13 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
     }
 
     class Nota {
-        - id : string
-        - alunoId : string
-        - turmaId : string
-        - avaliacao : string
-        - valor : number
+        + id : string {readOnly}
+        + alunoId : string {readOnly}
+        + turmaId : string {readOnly}
+        - _avaliacao : string
+        - _valor : number
+        + avaliacao : string <<get>>
+        + valor : number <<get>>
         + atualizarValor(novoValor: number) : void
         + atualizar(avaliacao: string, novoValor: number) : void
         + {static} validarValor(valor: number) : void
@@ -63,10 +65,10 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
     }
 
     class Boletim <<value object>> {
-        + turmaId : string
-        + notas : readonly number[]
-        + media : number | null
-        + situacao : SituacaoAcademica
+        + turmaId : string {readOnly}
+        + notas : readonly number[] {readOnly}
+        + media : number | null {readOnly}
+        + situacao : SituacaoAcademica {readOnly}
         + {static} calcular(turmaId: string, notas: number[]) : Boletim
     }
 
@@ -76,9 +78,22 @@ package "Avaliação e Notas Core" as pkg_avaliacao_notas_core {
         "REPROVADO"
     }
 
+    class "AutorizacaoService.ts" as AutorizacaoService <<module>>
+
+    LancarNotaUseCase ..> AutorizacaoService : valida perfil PROFESSOR
+    ConsultarBoletimUseCase ..> AutorizacaoService : valida perfil ALUNO
+
+    note right of LancarNotaUseCase
+        Confere a titularidade da turma.
+    end note
+
+    note right of ConsultarBoletimUseCase
+        Restringe a consulta ao próprio aluno.
+    end note
+
     LancarNotaUseCase ..> LancarNotaInput : recebe
-    LancarNotaUseCase ..> Nota : lança ou edita (RN01, RN02, RN04)
-    ConsultarBoletimUseCase ..> Boletim : calcula por turma com matrícula ativa (RN05)
+    LancarNotaUseCase ..> Nota : lança ou edita
+    ConsultarBoletimUseCase ..> Boletim : calcula por turma com matrícula ativa
     Boletim ..> Nota : calcula média e situação
     Boletim --> SituacaoAcademica : define
 }

@@ -34,7 +34,7 @@ package "Autenticação HTTP" as pkg_auth_controller {
 
     class AuthMiddleware {
         - validarToken : ValidarTokenPort
-        + autenticar(req: Request, res: Response, next: NextFunction) : void
+        + autenticar(req: Request, _res: Response, next: NextFunction) : void
         + exigirPerfis(perfis: readonly Perfil[]) : RequestHandler
     }
 
@@ -53,10 +53,10 @@ package "Autenticação HTTP" as pkg_auth_controller {
         dos controllers acadêmico e de avaliação.
     end note
 
-    AuthController ..> AutenticarUsuarioPort : aciona (RF01)
+    AuthController ..> AutenticarUsuarioPort : aciona
     AuthController ..> LoginRequestDTO : valida corpo
     AuthController ..> LoginResponseDTO : serializa JSON
-    AuthMiddleware ..> ValidarTokenPort : valida Bearer JWT (RF02)
+    AuthMiddleware ..> ValidarTokenPort : valida Bearer JWT
 }
 
 caption \n<size:15><b>Code View: Sistema de Gestão Escolar - Autenticação HTTP</b></size>
