@@ -12,15 +12,15 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
             apiBackend = container "API de Gestão Escolar (Backend)" "Implementa os casos de uso e regras de negócio acadêmicas seguindo a Arquitetura Hexagonal (Ports and Adapters)." "Node.js / TypeScript (REST API)" {
 
                 # Faixa 1: Driving Side (Adaptadores de Entrada REST)
-                authController = component "Autenticação HTTP" "AuthController atende POST /auth/login (RF01). AuthMiddleware valida JWT e aplica RBAC nas rotas protegidas (RF02)." "Express / Driving Adapter"
-                academicoController = component "AcademicoController" "Gerencia usuários, turmas e matrículas (RF03 a RF07). No RF09, GET /turmas lista as turmas com matrícula ativa do aluno." "Express / Driving Adapter"
-                avaliacaoController = component "AvaliacaoController" "POST /notas, PUT /notas/:id e GET /boletim para lançamento de notas e consulta de boletim (RF08, RF10)." "Express / Driving Adapter"
+                authController = component "Autenticação HTTP" "AuthController atende o login. Nas rotas protegidas, AuthMiddleware valida o JWT e verifica o perfil antes dos controllers acadêmico e de avaliação." "Express / Driving Adapter"
+                academicoController = component "AcademicoController" "Gerencia usuários, turmas e matrículas. Para o aluno, GET /turmas lista as turmas em que ele tem matrícula ativa." "Express / Driving Adapter"
+                avaliacaoController = component "AvaliacaoController" "POST /notas e PUT /notas/:id lançam e editam notas. GET /boletim retorna o boletim do aluno." "Express / Driving Adapter"
 
                 # Faixas 2 e 3: Núcleo Hexagonal (Casos de Uso, Domínio e Portas)
                 group "Núcleo Hexagonal (Casos de Uso, Domínio e Portas)" {
                     securityComponent = component "Security & Auth Core" "Portas AutenticarUsuarioPort e ValidarTokenPort; valida credenciais, token e perfil de acesso com a entidade Usuario." "Input Ports / Use Cases" "Core"
-                    academicoCore = component "Gestão Acadêmica Core" "Portas CadastrarUsuarioPort, ListarUsuariosPort, CriarTurmaPort, ConsultarTurmasPort, ListarTurmasProfessorPort, MatricularAlunoPort e ListarMatriculasPort; entidades Usuario, Turma e Matricula (RN03)." "Input Ports / Domain" "Core"
-                    avaliacaoCore = component "Avaliação e Notas Core" "Portas LancarNotaPort e ConsultarBoletimPort; entidade Nota e objeto de valor Boletim e regras RN01, RN02, RN04 e RN05." "Input Ports / Domain" "Core"
+                    academicoCore = component "Gestão Acadêmica Core" "Portas CadastrarUsuarioPort, ListarUsuariosPort, CriarTurmaPort, ConsultarTurmasPort, ListarTurmasProfessorPort, MatricularAlunoPort e ListarMatriculasPort. Valida permissões e a unicidade da matrícula. Entidades Usuario, Turma e Matricula." "Input Ports / Domain" "Core"
+                    avaliacaoCore = component "Avaliação e Notas Core" "Portas LancarNotaPort e ConsultarBoletimPort. Valida a nota, a titularidade do professor e a matrícula ativa. Calcula a média e a situação no boletim, acessível ao próprio aluno. Entidade Nota e objeto de valor Boletim." "Input Ports / Domain" "Core"
 
                     authServicePort = component "AuthServicePort" "Contrato para hash de senha (bcrypt) e emissão/validação de token JWT." "Output Port (Interface)" "Core"
                     usuarioRepoPort = component "UsuarioRepoPort" "Contrato de busca e persistência de Usuario, Aluno e Professor." "Output Port (Interface)" "Core"
@@ -64,7 +64,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
         academicoCore -> usuarioRepoPort "Usuários"
         academicoCore -> turmaRepoPort "Turmas"
         academicoCore -> matriculaRepoPort "Matrículas"
-        academicoCore -> notaRepoPort "Notas das turmas (RF07)"
+        academicoCore -> notaRepoPort "Notas das turmas do professor"
         avaliacaoCore -> turmaRepoPort "Titular e turmas do aluno"
         avaliacaoCore -> matriculaRepoPort "Matrícula ativa"
         avaliacaoCore -> notaRepoPort "Notas e boletim"
@@ -78,7 +78,7 @@ workspace "Sistema de Gestão Escolar" "Arquitetura Hexagonal - Modelo C4 (Equip
 
         # Driven Adapters -> Banco de Dados
         usuarioRepository -> database "Lê e grava usuários" "SQL"
-        turmaRepository -> database "Lê e grava turmas" "SQL"
+        turmaRepository -> database "Lê e grava turmas e consulta matrículas ativas" "SQL"
         matriculaRepository -> database "Lê e grava matrículas" "SQL"
         notaRepository -> database "Lê e grava notas" "SQL"
     }
